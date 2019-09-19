@@ -1,0 +1,275 @@
+from django.urls import reverse
+
+from apps.basket.utils import BasketMessageGenerator
+
+from apps.catalogue.forms import StlFileForm, ProductAndBasketAddForm
+from apps.customer.forms import ProductAlertForm
+from apps.customer.models import ProductAlert
+from apps.catalogue.reviews.forms import ProductReviewForm
+from apps.catalogue.search_handlers import get_product_search_handler_class
+from apps.catalogue.models import Material, Product, Category, PriceConstant, PrintingTechnology, ProductCategory, \
+    ProductImage
+from django.utils.translation import gettext as _
+from django.contrib import messages
+from django.core.paginator import InvalidPage
+from django.http import HttpResponsePermanentRedirect, HttpResponseRedirect
+from django.shortcuts import get_object_or_404, redirect
+from django.utils.http import urlquote
+from django.utils.translation import gettext_lazy as _
+from django.views.generic import DetailView, TemplateView, FormView
+from apps.basket.signals import basket_addition
+from oscar.apps.catalogue.signals import product_viewed
+
+class UploadDesign(FormView):
+    template_name = 'catalogue/upload_design.html'
+    form_class = ProductAndBasketAddForm
+    add_signal = basket_addition
+
+    def get(self, request, **kwargs):
+        model = request.GET.get("model")
+
+        if model and not request.user.is_authenticated():
+            return HttpResponseRedirect(reverse("customer:login")+"?next="+reverse("catalogue:upload_design")+"?model="+model)
+
+        response = super().get(request, **kwargs)
+        return response
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx['printing_technologies'] = PrintingTechnology.objects.all().order_by("id")
+        ctx['form_model'] = StlFileForm()
+        ctx["model"]=self.request.GET.get("model")
+        return ctx
+
+    def get_form_kwargs(self):
+        kwargs = super(UploadDesign, self).get_form_kwargs()
+        kwargs['basket'] = self.request.basket
+        return kwargs
+
+    def form_valid(self, form):
+        title = form.cleaned_data["title"]
+        url_model_file = form.cleaned_data["url_model_file"]
+        size_x = form.cleaned_data["size_x"]
+        size_y = form.cleaned_data["size_y"]
+        size_z = form.cleaned_data["size_z"]
+        image_model = form.cleaned_data["url_image_model"]
+        product = Product.objects.create(title=title,file=url_model_file,size_x=size_x,size_y=size_y,size_z=size_z)
+        ProductCategory.objects.create(product=product,category=Category.objects.all().first())
+        ProductImage.objects.create(product=product,original=image_model)
+
+        color = form.cleaned_data["color"]
+        infill = form.cleaned_data["infill"]
+        volume_infill = form.cleaned_data["volume_infill"]
+        volume_wall = form.cleaned_data["volume_wall"]
+        wall_thickness = form.cleaned_data["wall_thickness"]
+        quantity = form.cleaned_data["quantity"]
+        size = form.cleaned_data["size"]
+        add_more = form.cleaned_data["add_more"]
+
+        offers_before = self.request.basket.applied_offers()
+        self.request.basket.add_product(
+            product, color, size, volume_wall, volume_infill,infill,wall_thickness,quantity)
+
+        # Check for additional offer messages
+        BasketMessageGenerator().apply_messages(self.request, offers_before)
+
+        # Send signal for basket addition
+        self.add_signal.send(
+            sender=self, product=product, user=self.request.user,
+            request=self.request)
+        if add_more:
+            return HttpResponseRedirect(reverse("catalogue:upload_design"))
+        return super().form_valid(form)
+
+    def get_success_url(self):
+        if self.request.basket.get_creator():
+            return reverse('basket:summary')
+        else:
+            return reverse('select_creator_basket')
+
+class TestPrice(TemplateView):
+    template_name = "catalogue/test_price.html"
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        ctx['printing_technologies'] = PrintingTechnology.objects.all()
+        ctx['form_model'] = StlFileForm()
+        return ctx
+
+
+class ProductDetailView(DetailView):
+    context_object_name = 'product'
+    model = Product
+    view_signal = product_viewed
+    template_folder = "catalogue"
+
+    # Whether to redirect to the URL with the right path
+    enforce_paths = True
+
+    # Whether to redirect child products to their parent's URL. If it's disabled,
+    # we display variant product details on the separate page. Otherwise, details
+    # displayed on parent product page.
+    enforce_parent = False
+
+    def get(self, request, **kwargs):
+        """
+        Ensures that the correct URL is used before rendering a response
+        """
+        self.object = product = self.get_object()
+
+        redirect = self.redirect_if_necessary(request.path, product)
+        if redirect is not None:
+            return redirect
+
+        response = super().get(request, **kwargs)
+        self.send_signal(request, response, product)
+        return response
+
+    def get_object(self, queryset=None):
+        # Check if self.object is already set to prevent unnecessary DB calls
+        if hasattr(self, 'object'):
+            return self.object
+        else:
+            return super().get_object(queryset)
+
+    def redirect_if_necessary(self, current_path, product):
+        if self.enforce_parent and product.is_child:
+            return HttpResponsePermanentRedirect(
+                product.parent.get_absolute_url())
+
+        if self.enforce_paths:
+            expected_path = product.get_absolute_url()
+            if expected_path != urlquote(current_path):
+                return HttpResponsePermanentRedirect(expected_path)
+
+    def get_context_data(self, **kwargs):
+        ctx = super().get_context_data(**kwargs)
+        if self.request.user.is_authenticated:
+            ctx['form_review'] = ProductReviewForm(self.request.user)
+        ctx['materials'] = Material.objects.all()
+        ctx['price_constant'] = PriceConstant.objects.all().first()
+        ctx['favorite'] = self.request.user.get_wishlist().have_product(ctx["product"]) if self.request.user.is_authenticated else None
+        return ctx
+
+    def get_alert_status(self):
+        # Check if this user already have an alert for this product
+        has_alert = False
+        if self.request.user.is_authenticated:
+            alerts = ProductAlert.objects.filter(
+                product=self.object, user=self.request.user,
+                status=ProductAlert.ACTIVE)
+            has_alert = alerts.exists()
+        return has_alert
+
+    def get_alert_form(self):
+        return ProductAlertForm(
+            user=self.request.user, product=self.object)
+
+    def send_signal(self, request, response, product):
+        self.view_signal.send(
+            sender=self, product=product, user=request.user, request=request,
+            response=response)
+
+    def get_template_names(self):
+        """
+        Return a list of possible templates.
+
+        If an overriding class sets a template name, we use that. Otherwise,
+        we try 2 options before defaulting to catalogue/detail.html:
+            1). detail-for-upc-<upc>.html
+            2). detail-for-class-<classname>.html
+
+        This allows alternative templates to be provided for a per-product
+        and a per-item-class basis.
+        """
+        if self.template_name:
+            return [self.template_name]
+
+        return [
+            '%s/detail-for-upc-%s.html' % (
+                self.template_folder, self.object.upc),
+            '%s/detail-for-class-%s.html' % (
+                self.template_folder, self.object.get_product_class().slug),
+            '%s/detail.html' % self.template_folder]
+
+
+class CatalogueView(TemplateView):
+    """
+    Browse all products in the catalogue
+    """
+    context_object_name = "products"
+    template_name = 'catalogue/browse.html'
+
+    def get(self, request, *args, **kwargs):
+        try:
+            self.search_handler = self.get_search_handler(
+                self.request.GET, request.get_full_path(), [])
+        except InvalidPage:
+            # Redirect to page one.
+            messages.error(request, _('The given page number was invalid.'))
+            return redirect('catalogue:index')
+        return super().get(request, *args, **kwargs)
+
+    def get_search_handler(self, *args, **kwargs):
+        return get_product_search_handler_class()(*args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        ctx = {}
+        search_context = self.search_handler.get_search_context_data(
+            self.context_object_name)
+        ctx.update(search_context)
+        return ctx
+
+
+class ProductCategoryView(TemplateView):
+    """
+    Browse products in a given category
+    """
+    context_object_name = "products"
+    template_name = 'catalogue/category.html'
+    enforce_paths = True
+
+    def get(self, request, *args, **kwargs):
+        # Fetch the category; return 404 or redirect as needed
+        self.category = self.get_category()
+        potential_redirect = self.redirect_if_necessary(
+            request.path, self.category)
+        if potential_redirect is not None:
+            return potential_redirect
+
+        try:
+            self.search_handler = self.get_search_handler(
+                request.GET, request.get_full_path(), self.get_categories())
+        except InvalidPage:
+            messages.error(request, _('The given page number was invalid.'))
+            return redirect(self.category.get_absolute_url())
+
+        return super().get(request, *args, **kwargs)
+
+    def get_category(self):
+        return get_object_or_404(Category, pk=self.kwargs['pk'])
+
+    def redirect_if_necessary(self, current_path, category):
+        if self.enforce_paths:
+            # Categories are fetched by primary key to allow slug changes.
+            # If the slug has changed, issue a redirect.
+            expected_path = category.get_absolute_url()
+            if expected_path != urlquote(current_path):
+                return HttpResponsePermanentRedirect(expected_path)
+
+    def get_search_handler(self, *args, **kwargs):
+        return get_product_search_handler_class()(*args, **kwargs)
+
+    def get_categories(self):
+        """
+        Return a list of the current category and its ancestors
+        """
+        return self.category.get_descendants()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['category'] = self.category
+        search_context = self.search_handler.get_search_context_data(
+            self.context_object_name)
+        context.update(search_context)
+        return context

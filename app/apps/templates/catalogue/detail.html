@@ -1,0 +1,627 @@
+{% extends "layout.html" %}
+
+{% load staticfiles %}
+{% load history_tags %}
+{% load currency_filters %}
+{% load reviews_tags %}
+{% load staticfiles %}
+{% load product_tags %}
+{% load display_tags %}
+{% load i18n %}
+{% load purchase_info_tags %}
+{% load product %}
+{% load thumbnail %}
+{% load reviews_tags %}
+{% load review %}
+
+
+{% block extrastyles %}
+<link rel="stylesheet" media="screen" href="{% static 'css/color-picker.css' %}">
+<link rel="stylesheet" media="screen" href="{% static 'css/jquery-ui.css' %}">
+<link rel="stylesheet" media="screen" href="{% static 'css/jquery-ui-slider-pips.css' %}">
+{% endblock %}
+
+{% block title %}
+{{ product.get_title }} | {{ block.super }}
+{% endblock %}
+
+{% block bar_navigation %}{%endblock%}
+
+{% block content_wrapper %}
+{%include 'partials/modal_quantity.html' %}
+<!-- Modal Size-->
+<div class="modal fade modal-fullscreen" id="sizeModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-sm" role="document">
+    <div class="modal-content">
+      <div class="modal-header ">
+        <h4 class="modal-title">{% trans "Tamaño" %}</h4>
+        <button class="close" type="button" data-dismiss="modal" aria-label="{% trans 'Cerrar' %}">
+            <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+          <input type="number" class="form-control bg-white" id="input-new-size" placeholder="{% trans 'Ingrese el tamaño' %}">
+          <button class="btn btn-outline-primary btn-block" id="btn-new-size">{% trans "Cambiar" %}</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ENDModal Size-->
+
+<!-- Page Content-->
+<div class="container-fluid px-0">
+    <!-- Poduct Gallery-->
+    <section class="row mx-0">
+        <div class="col-12 px-0">
+            {% with all_images=product.get_all_images %}
+            {# use length rather then count as the images get queried anyways #}
+            <div id="webgl" class="model3d position-relative">
+                <!-- Title -->
+                <div class="position-absolute text-center"
+                      style="top:8px; left:25px; ">
+                    <span class="text-product mt-md-4 ml-md-5 text-muted">
+                        {{product.get_title}}
+                    </span>
+                    <input type="hidden" id="nodes_load_now">
+                    <div class="progress-bar" role="progressbar"
+                         style="width: 0%; height: 2px;max-width:350px" aria-valuenow="0" aria-valuemin="0"
+                         aria-valuemax="100"></div>
+                </div>
+                <!-- END Title -->
+
+                <!-- Axis -->
+                <div class="position-absolute size-label text-muted sr-only"  style="top:70px; left:25px; ">
+                    <div class="row axis" id="x">
+                        <div class="col-12">
+                            <div class="active">
+                                <span class="text-bold border-bottom border-success">X</span>&nbsp;&nbsp;
+                                <span class="size-x">{{product.get_x_cm}}</span> cm &nbsp;<i class="fa fa-pen text-sm sr-only"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row axis" id="y">
+                        <div class="col-12">
+                            <div class="active-y">
+                                <span class="text-bold border-bottom border-primary">Y</span>&nbsp;&nbsp;
+                                <span class="size-y">{{product.get_y_cm}}</span> cm &nbsp;<i class="fa fa-pen text-sm"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row axis" id="z">
+                        <div class="col-12">
+                            <div class="active-z">
+                                <span class="text-bold border-bottom border-secondary">Z</span>&nbsp;&nbsp;
+                                <span class="size-z">{{product.get_z_cm}}</span> cm &nbsp;<i class="fa fa-pen text-sm"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- END Axis -->
+
+                <!-- Mobile buttons panel -->
+                <button class="d-md-none social-button shape-circle position-absolute
+                btn-outline-white text-white preview" style="top:10px;right:15px">
+                    <i class="far fa-eye "></i>
+                </button>
+                <button class="d-md-none social-button shape-circle position-absolute
+                 btn-outline-white text-white images" style="top:60px;right:15px">
+                    <i class="fas fa-images "></i>
+                </button>
+                <button class="d-md-none btn shape-circle position-absolute btn-link-white
+                text-white mr-0 pr-3 " style="top:95px;right:15px">
+                    <i class="far fa-question-circle text-lg"></i>
+                </button>
+                <!-- END Mobile buttons panel -->
+
+                <!-- Desktop buttons panel -->
+                <button class="position-absolute btn-block w-25 btn-sm mt-4 max-width-button-panel
+                btn btn-outline-white text-white d-none d-md-block btn-pill preview" style="top:8px;right:65px">
+                    <i class="far fa-eye "></i> Vista Previa
+                </button>
+                <button class="position-absolute btn-block w-25 btn-sm mt-4 btn btn-pill images
+                max-width-button-panel btn-outline-white text-white d-none d-md-block" style="top:53px;right:65px">
+                    <i class="fas fa-images "></i> Fotos
+                </button>
+                <!-- END Desktop buttons panel -->
+
+                <!-- Size buttons -->
+                <button class="sr-only btn-minus-size shape-circle position-absolute t-9
+                 btn-size">
+                    <i class="fas fa-minus"></i>
+                </button>
+                <button class="sr-only btn-plus-size position-absolute btn-size t-9">
+                    <i class="fas fa-plus"></i>
+                </button>
+                <!-- END Size buttons -->
+
+                <!-- Dots textures -->
+                <div class="position-absolute sr-only" id="dots" style="bottom:50px; left:0px; right:0px;">
+                    <div class="text-white text-center text-xxs dots-textures">
+                        <i class="fa fa-circle" id="dots-2"></i>
+                        <i class="fa fa-circle" id="dots-3"></i>
+                        <i class="fa fa-circle" id="dots-4"></i>
+                        <i class="fa fa-circle" id="dots-5"></i>
+                    </div>
+                </div>
+
+                <!-- END Dots textures-->
+
+                <!-- Size -->
+                <div class="position-absolute text-center arrow-z text-gray-dark t-9 sr-only"
+                     data-toggle="modal" data-target="#sizeModal"
+                      style="bottom:110px; left:0px; right:0px;z-index:2;">
+                      <i class="fas fa-long-arrow-alt-up fa-2x"></i>
+                </div>
+                <div class="position-absolute text-center size-label text-white sr-only"
+                     data-toggle="modal" data-target="#sizeModal"
+                      style="bottom:70px; left:0px; right:0px;z-index:2;">
+                        <i class="fas fa-2x fa-long-arrow-alt-left text-gray-dark t-9 arrow-x-y"></i>
+                    <span class=" h4 px-4 mx-1 transparent-1 rounded shadow mb-5 label-x">
+                        <span class="size-x">{{product.get_x_cm}}</span> cm
+                    </span>
+                    <span class=" h4 px-4 mx-1 transparent-1 rounded shadow mb-5 label-y sr-only">
+                        <span class="size-y">{{product.get_y_cm}}</span> cm
+                    </span>
+                    <span class=" h4 px-4 mx-1 transparent-1 rounded shadow mb-5 label-z sr-only">
+                        <span class="size-z">{{product.get_z_cm}}</span> cm
+                    </span>
+                        </i><i class="fas fa-2x fa-long-arrow-alt-right text-gray-dark t-9 arrow-x-y"></i>
+                </div>
+                <div class="position-absolute text-center arrow-z text-gray-dark t-9 sr-only"
+                     data-toggle="modal" data-target="#sizeModal"
+                      style="bottom:40px; left:0px; right:0px;z-index:2;">
+                      <i class="fas fa-long-arrow-alt-down fa-2x"></i>
+                </div>
+                <!-- END Size-->
+
+
+                <!-- Price -->
+                <div class="position-absolute text-center"
+                      style="bottom:10px; left:0px; right:0px;z-index:2;">
+                    <span class="bg-white text-price rounded-top p-2 border border-bottom-0 "
+                          data-toggle="modal" data-target="#quantityModal" >
+                        <span class="quantity-selected">1</span> <i class="fa fa-chevron-down text-muted"></i>
+                    </span>
+
+                    <span class="bg-white text-price mr-2 rounded-top p-2 border border-bottom-0 " >
+                        <div class="loader sr-only loader-primary loader-lg mb-1 loader-price mx-3"></div>
+                        <span class="label-price ">
+                            {% if product.has_discount %}
+                                <del class="text-muted text-xs">${{ product.get_price }}</del>
+                            &nbsp;  <b>$<span class="price">{{product.get_price_discount}}</span></b>
+                            {%else%}
+                                <b>$<span class="price">{{ product.get_price }}</span></b>
+                            {%endif%}
+                        </span>
+                    </span>
+                </div>
+                <!-- END Price -->
+            </div>
+            <!-- Carrousel Images -->
+            <div class="border-bottom d-none" id="carrousel-images">
+                <!-- Price -->
+                <div class="position-absolute text-center"
+                      style="bottom:6px; left:0px; right:0px; z-index:160">
+                    <span class="bg-white text-price rounded-top p-2 border border-bottom-0 "
+                          data-toggle="modal" data-target="#quantityModal" >
+                        <span class="quantity-selected">1</span> <i class="fa fa-chevron-down text-muted"></i>
+                    </span>
+
+                    <span class="bg-white text-price mr-2 rounded-top p-2 border border-bottom-0 price">
+                        <div class="loader sr-only loader-primary loader-lg mb-1 loader-price mx-3"></div>
+                        <span class="label-price">
+                            {% if product.has_discount %}
+                                <del class="text-muted text-xs">${{ product.get_price }}</del>
+                        &nbsp;      <b>$<span class="price">{{product.get_price_discount}}</span></b>
+                            {%else%}
+                                <b>$<span class="price">{{ product.get_price }}</span></b>
+                            {%endif%}
+                        </span>
+                    </span>
+                </div>
+                <!-- END Price -->
+                <div  class="position-absolute" style="bottom:50px;left:10px; z-index:160;">
+                    <span class="alert text-sm text-center border bg-white transparent-3
+                                    p-1 m-0">
+                        {{all_images|length}} {% trans "Fotos" %}
+                    </span>
+                </div>
+                <button class="btn position-absolute preview images shape-circle btn-close px-2 "
+                        style="top:10px;right:5px; z-index:160">
+                    <svg aria-hidden="true" data-prefix="fal" data-icon="times" role="img"
+                         xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"
+                         class="d-inline-block align-text-bottom" width="20" height="20"><path fill="currentColor" d="M193.94 256L296.5 153.44l21.15-21.15c3.12-3.12 3.12-8.19 0-11.31l-22.63-22.63c-3.12-3.12-8.19-3.12-11.31 0L160 222.06 36.29 98.34c-3.12-3.12-8.19-3.12-11.31 0L2.34 120.97c-3.12 3.12-3.12 8.19 0 11.31L126.06 256 2.34 379.71c-3.12 3.12-3.12 8.19 0 11.31l22.63 22.63c3.12 3.12 8.19 3.12 11.31 0L160 289.94 262.56 392.5l21.15 21.15c3.12 3.12 8.19 3.12 11.31 0l22.63-22.63c3.12-3.12 3.12-8.19 0-11.31L193.94 256z" class=""></path></svg>
+                </button>
+                <div class="row mx-0">
+                    <div class="col-12 col-md-6 offset-md-3 px-0">
+                        <div class="owl-carousel dots-inside" data-owl-carousel="{ &quot;nav&quot;: false,
+                            &quot;dots&quot;: false, &quot;loop&quot;: false }">
+                            {% for image in all_images %}
+                                <div class="gallery-item">
+                                    <a href="{{ image.original }}" data-size="720x480">
+                                        <img src="{{ image.original }}" class="img-fluid"
+                                         alt="{{ img.get_title }}_{{forloop.counter}}">
+                                    </a>
+                                </div>
+                            {% endfor %}
+                        </div>
+                  </div>
+                </div>
+            </div>
+            <!--END Carrousel Images -->
+
+        {% endwith %}
+        </div>
+    </section>
+    <!-- END Poduct Gallery-->
+
+    <!-- Product Info-->
+    <section class="row mx-0">
+        <div class="col-12 col-md-8 px-0">
+            <div class="row mx-0">
+                <div class="col-12 col-md-3 order-md-1 text-center pt-md-2 text-muted">
+                        <small>
+                            {% trans "Tamaño:" %}
+                        </small>
+                </div>
+                <div class="col-12 col-md-3 order-md-4 text-center pt-md-2 ">
+                        <button class="btn btn-sm btn-outline-muted size py-0 my-1 text-xxs btn-pill">
+                            <i class="fa fa-minus text-sm"></i> /
+                            <i class="fa fa-plus text-sm"></i>
+                        </button>
+                </div>
+                <div class="col-12 col-md-4 order-md-2 text-center pt-md-2 text-muted">
+                        <small
+                        data-toggle="tooltip"
+                        data-placement="top"
+                        data-original-title="{% trans 'Podes crear tu producto con difentes plasticos, seleccionalos para saber más.'%}">
+                            <span class="d-md-none">{% trans "Material y color" %}</span>
+                            <span class="d-none d-md-inline-block">{% trans "Material" %}</span> <i class="fa fa-question-circle"></i> :
+                        </small>
+                </div>
+                <div class="col-12 col-md-4 order-md-5 text-center">
+                    {% for material in materials %}
+                        <button  class="text-xss btn btn-sm py-0 my-1 material
+                                {% if material.id == product.get_color_default.get_material.id %}
+                                    btn-outline-muted
+                                {%else%}
+                                    btn-muted
+                                {%endif%}
+                                btn-pill
+                                 " style="font-size:10.5px;"
+                                 id="material-{{material.id}}"
+                                 data-toggle="tooltip"
+                                 data-placement="top"
+                                 data-original-title="{{material.get_description}}">
+
+                            <i class="fa fa-check-circle
+                            {% if material.id != product.get_color_default.get_material.id %}sr-only{%endif%}"></i>
+                            {{material.get_name}}
+                        </button>
+                    {%endfor%}
+                </div>
+                <div class="col-12 col-md-5 order-md-3 text-center pt-md-2 text-muted d-none d-md-block">
+                        <small>
+                            {% trans "Color:" %}
+                        </small>
+                </div>
+                <div class="col-12 text-center col-md-5 order-md-6 text-md-left pt-1 mb-1">
+                    <input id="color" class="color-picker cp-md">
+                </div>
+            </div>
+        </div>
+        <div class="col-10 offset-1 offset-md-0 px-0 col-md-3 align-items-end pb-4 pt-md-4">
+            <button class="btn btn-success btn-block m-0 btn-pill" id="btn-basket">
+                <i class="icon-bag"></i>{% trans "COMPRAR AHORA" %}
+            </button>
+        </div>
+    </section>
+
+        <form action="{% url 'basket:add' pk=product.pk  %}" method="post" id="basket-form">
+        {% csrf_token %}
+            {% include 'partials/form_errors.html' with form=login_form %}
+            <input type="hidden" name="material" id="id_material" value="{{product.get_color_default.get_material.id }}">
+            <input type="hidden" name="size" id="id_size" value="100">
+            <input type="hidden" name="quantity" id="id_quantity" value="1">
+            <input type="hidden" name="color" id="id_color">
+            <input type="hidden" name="product" id="id_product" value="{{product.id}}">
+            <input type="hidden" name="volume_infill" id="id_volume_infill" value="{{product.get_wall_volume}}">
+            <input type="hidden" name="volume_wall" id="id_volume_wall" value="{{product.get_infill_volume}}">
+        </form>
+    <hr class="mb-2">
+    <section class="row mx-0">
+        <div class="mt-2 mb-2 col-5 offset-1 text-left px-0">
+            <a class="btn btn-outline-secondary btn-sm desired" id="favorite-{{product.id}}"
+                href="{% if favorite == None %}{% url 'customer:login' %}?next={{product.get_absolute_url}}{%else%}#{%endif%}">
+                <i class="{% if favorite%}fas{%else%}far{%endif%} fa-heart"></i>&nbsp;{% trans "Favorito"%}
+                &nbsp; <div class="loader loader-primary sr-only"></div>
+            </a>
+        </div>
+        <div class="mt-2 mb-2 col-5 text-right px-0">
+            <span class="text-muted">{% trans "Compartir"%} &nbsp;&nbsp;</span>
+            <div class="d-inline-block"><a class="social-button shape-rounded sb-google-plus" href="#"
+                                           data-toggle="tooltip" data-placement="top" title="Messenger"><i
+                    class="fab fa-facebook-messenger"></i></a><a
+                    class="social-button shape-rounded sb-google-plus" href="#" data-toggle="tooltip"
+                    data-placement="top" title="Whatsapp"><i class="fab fa-whatsapp"></i></a></div>
+        </div>
+    </section>
+    <!--END Product Info-->
+
+    <!-- Product Details-->
+    <section class="bg-secondary py-3 mb-3" id="details">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-8 col-12">
+                    <h3 class="h4 mb-0">{% trans "Descripción" %}
+                        {% if user.is_staff %}
+                        <span class="product-badge"><a href="{% url 'dashboard:catalogue-product' pk=product.id %}"><i
+                            class="fa fa-edit"></i></a></span>
+                        {% endif %}
+                    </h3>
+                    {% for category_child in product.get_categories.all%}
+                    {% for category in category_child.get_ancestors_and_self%}
+                    {%if forloop.parent.counter > 1 or forloop.counter > 1 %}
+                    ,
+                    {%endif%}
+                    <a href="{{category.get_absolute_url}}" class="text-muted link-unstyled">{{category.get_name}}</a>
+                    {%endfor%}
+                    {%endfor%}
+                    <div class="mb-4 mt-3" id="description-partial">
+                        <div id="description-summary" class="description-summary">{{product.get_description|safe|truncatechars:100}}</div>
+                        <a class="link-no-decoration" id="btn-show-more">{% trans "Ver más" %}</a>
+                    </div>
+                    <div class="mb-4 sr-only description-summary" id="description-total">
+                        {{product.get_description|safe}}
+                        <a class="link-no-decoration" id="btn-show-minus">{% trans "Contraer" %}</a>
+                    </div>
+                </div>
+                <div class="col-md-4 col-12">
+                    <h3 class="h4">{% trans "Especificaciones"%}</h3>
+                    <ul class="list-unstyled mb-4">
+                        <li><strong>{% trans "Largo (x):"%}</strong> <span class="size-x">{{product.get_x_cm}}</span>cm</li>
+                        <li><strong>{% trans "Profundidad (y):"%}</strong> <span class="size-y">{{product.get_y_cm}}</span>cm</li>
+                        <li><strong>{% trans "Altura (z):"%}</strong> <span class="size-z">{{product.get_z_cm}}</span>cm</li>
+                        <li><strong>{% trans "Peso:"%}</strong> <span id="weight">{{product.get_weight_default}}</span>g</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!--END Product Details-->
+
+    <!-- Similar products-->
+    <section class="row pb-3 mb-1 mx-0">
+        <div class="col-12 px-0">
+            <!-- Related Products Carousel-->
+            <h3 class="text-center mt-2 ">{% trans "Tal vez te interese" %}</h3>
+            <!-- Carousel -->
+            {% include 'catalogue/partials/similar_products.html' %}
+        </div>
+    </section>
+    <!--END Similar products-->
+
+
+    <!-- Reviews-->
+    <section class="row my-5  px-1 mx-0">
+        <div class="col-12 col-md-8 px-0 offset-md-2 text-center">
+            <h3 id="title-comment">{% trans "Ultimas opiniones" %}</h3>
+            {% if product.num_approved_reviews == 0 %}
+            <p id="no-comment">
+                {% if product|is_review_permitted:user %}
+                {% url 'catalogue:reviews-add' product_slug=product.slug product_pk=product.id as add_review_url %}
+                <span class="text-muted">{% trans "Este producto no tiene ninguna opinión todavía." %}</span>
+                {% else %}
+                {% url 'customer:summary' as login_url %}
+                {% blocktrans %}
+                Este producto no tiene ninguna opinión todavía,
+                <a href="{{login_url}}">inicia sesión</a> para dejar uno.
+                {% endblocktrans %}
+                {% endif %}
+            </p>
+            {%else%}
+            {% for review in product.reviews.approved.all %}
+            <!-- Review -->
+            <div class="comment">
+                <div class="comment-author-ava text-center">
+                    {% if user.have_photo %}
+                    <img src="{user.path_photo}" alt="Comment {{user.get_full_name}}">
+                    {%else%}
+                    <i class="fa fa-user-circle fa-3x"></i>
+                    {%endif%}
+                </div>
+                <div class="comment-body p-2">
+                    <div class="comment-header d-flex flex-wrap justify-content-between ">
+                        <p class="mb-1">
+                            <span class="text-bold ">
+                            {% if review.user == user %}
+                                {% trans "Tú" %}
+                            {% else %}
+                                {{review.get_user.get_full_name}}
+                            {%endif%}
+                            </span>
+                            <small class="text-muted">
+                                {{review.get_date_from}}
+                            </small>
+                        </p>
+                        <div>
+                            <div class="rating-stars">
+                                <i class="{% if review.get_score >= 1%} fa fa-star text-warning{%else%} far fa-star  {%endif%}"></i>
+                                <i class="{% if review.get_score >= 2%} fa fa-star text-warning{%else%} far fa-star  {%endif%}"></i>
+                                <i class="{% if review.get_score >= 3%} fa fa-star text-warning{%else%} far fa-star  {%endif%}"></i>
+                                <i class="{% if review.get_score >= 4%} fa fa-star text-warning{%else%} far fa-star  {%endif%}"></i>
+                                <i class="{% if review.get_score >= 5%} fa fa-star text-warning{%else%} far fa-star  {%endif%}"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="comment-text mb-1">{{ review.body|striptags }}</p>
+                    <div class="comment-footer text-muted">
+                        {% positive_vote_for request review as positive_vote %}
+                        <a href="{% if not user.is_authenticated %}{% url 'customer:summary' %}{%else%}#{%endif%}"
+                           class="{% if not positive_vote%}text-muted{%endif%} vote-comment" id="{{review.id}}-up"><i
+                                class="fas fa-thumbs-up"></i></a>&nbsp;
+                        <span id="{{review.id}}-num-votes">{{review.num_up_votes}}</span>
+                        &nbsp; &nbsp; &nbsp;
+                        {% negative_vote_for request review as negative_vote %}
+                        <a href="{% if not user.is_authenticated %}{% url 'customer:summary' %}{%else%}#{%endif%}"
+                           class="{% if not negative_vote %}text-muted{%endif%} vote-comment" id="{{review.id}}-down"><i
+                                class="fas fa-thumbs-down"></i></a>
+                    </div>
+                </div>
+            </div>
+            {%endfor%}
+            {%endif%}
+
+            {% if product|is_review_permitted:user %}
+            <div id="comment-section">
+                {{ form_review.score }}
+                <div class="star-rating" id="star-rating-comment">
+                    <i class="far fa-star star-comment" id="star-rating-1"></i>
+                    <i class="far fa-star star-comment" id="star-rating-2"></i>
+                    <i class="far fa-star star-comment" id="star-rating-3"></i>
+                    <i class="far fa-star star-comment" id="star-rating-4"></i>
+                    <i class="far fa-star star-comment" id="star-rating-5"></i>
+                </div>
+                <div class="input-group">
+                        <span class="input-group-btn">
+                        <button id="btn-comment"><i class="icon-send"></i></button></span>
+                    <input class="form-control form-control-lg mt-3" type="text" id="id_body"
+                           placeholder="{% trans 'Deja la tuya'%}">
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+    </section>
+    <!--END Reviews-->
+
+    <!-- Photoswipe container-->
+    <div class="pswp" tabindex="-1" role="dialog" aria-hidden="true">
+        <div class="pswp__bg"></div>
+        <div class="pswp__scroll-wrap">
+            <div class="pswp__container">
+                <div class="pswp__item"></div>
+                <div class="pswp__item"></div>
+                <div class="pswp__item"></div>
+            </div>
+            <div class="pswp__ui pswp__ui--hidden">
+                <div class="pswp__top-bar">
+                    <div class="pswp__counter"></div>
+                    <button class="pswp__button pswp__button--close" title="{% trans 'Cerrar (Esc)'%}"></button>
+                    <button class="pswp__button pswp__button--share" title="{% trans 'Compartir' %}"></button>
+                    <button class="pswp__button pswp__button--fs" title="{% trans 'Pantalla completa' %}"></button>
+                    <button class="pswp__button pswp__button--zoom" title="Zoom +/-"></button>
+                    <div class="pswp__preloader">
+                        <div class="pswp__preloader__icn">
+                            <div class="pswp__preloader__cut">
+                                <div class="pswp__preloader__donut"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="pswp__share-modal pswp__share-modal--hidden pswp__single-tap">
+                    <div class="pswp__share-tooltip"></div>
+                </div>
+                <button class="pswp__button pswp__button--arrow--left" title="{% trans 'Anterior'%}"></button>
+                <button class="pswp__button pswp__button--arrow--right" title="{% trans 'Siguiente'%}"></button>
+                <div class="pswp__caption">
+                    <div class="pswp__caption__center"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--END Photoswipe container-->
+</div>
+{% endblock %}
+
+
+{% block scripts %}
+{{block.super}}
+{% endblock %}
+
+{% block extrascripts %}
+{{ block.super }}
+<script src="{% static 'js/color-picker.js'%}" defer></script>
+<script src="{% static 'three/three.js'%}" defer></script>
+<script src="{% static 'three/renderers/WebGL.js'%}" defer></script>
+{% if product.get_file %}
+    <script src="{% static 'three/nexus/nexus.js'%}" defer></script>
+    <script src="{% static 'three/nexus/nexus_three.js'%}" defer></script>
+{%else%}
+    <script src="{% static 'three/loaders/STLLoader.js'%}" defer></script>
+{%endif%}
+{% if user.is_staff %}<script src="{% static 'three/stats.min.js'%}" defer></script>{%endif%}
+<script src="{% static 'three/jszip.min.js'%}" defer></script>
+<script src="{% static 'three/loaders/3MFLoader.js'%}" defer></script>
+<!--<script src="{% static 'three/utils/GeometryUtils.js' %}"></script>-->
+<!--<script src="{% static 'three/TrackballControls.js'%}" defer></script>-->
+
+<script src="{% static 'js/catalogue/similar_products.js' %}" id="similar-products-script"
+        data-csrf-token="{{csrf_token}}"
+        data-url-form='{% url "catalogue:get_similar_products" %}'
+        data-id-product='{{product.id}}'
+        data-url-login="{% url 'customer:login' %}?next={% url 'index' %}">
+</script>
+
+<script src="{% static 'js/catalogue/calculate_price.js'%}" id="calculate-price-script"
+        data-electicity-cost-kwh="{{price_constant.get_electicity_cost_kwh}}"
+        data-packaging-costs="{{price_constant.get_bag_cost_static}}"
+        defer></script>
+<script id="detail-script" src="{% static 'js/catalogue/detail.js'%}"
+        data-color-default-hex="{{product.get_color_default.get_hex}}"
+        data-end-load-model-num="{{product.end_load_model}}"
+        {% if product.get_file %}
+        data-url-model-nexus="{{product.get_file}}"
+        {%else%}
+        data-url-model-stl="{{product.get_file_stl}}"
+        {%endif%}
+        data-url-price-model="{% url 'catalogue:price_model' %}"
+        data-error-loading-model-text="{% trans 'Ocurrió un error al cargar el modelo' %}"
+        data-product-id="{{product.id}}"
+        data-wall-volume-mm="{{product.get_wall_volume_mm}}"
+        data-infill-percentaje="{{product.get_infill_percentaje}}"
+        data-shows-stats="{{user.is_staff}}"
+        data-csrf-token="{{csrf_token}}"
+        data-url-colors="{% url 'colors_of_material' %}"
+        data-color-default-id="{{product.get_color_default.id}}"
+        data-color-default-name="{{product.get_color_default.get_name}}"
+        data-color-default-material-id="{{product.get_color_default.get_material.id}}"
+        data-url-new-vote="{% url 'new_vote_review' %}"
+        data-url-new-comment="{% url 'new_review' %}"
+        data-product="{{product.id}}"
+        data-missing-star="{% trans 'Indíca las estrellas.' %}"
+        data-missing-body="{% trans 'Ingrése un comentario.' %}"
+        data-error-quantity-less-zero="{% trans 'La cantidad no puede ser menor a 0.' %}"
+        data-error-quantity-more-999999="{% trans 'La cantidad no puede ser mayor a 999999.' %}"
+        data-comment-you='{% trans "Tú" %}'
+        data-comment-now='{% trans "Ahora"%}'
+        data-show-stats="{{user.is_staff}}"
+        data-url-favorite="{% url 'customer:wishlists-add-product' %}"
+        data-error-delete-line="{% trans 'Ocurrió un error, intentelo nuevamente.' %}"
+        data-text-unit="{% trans 'unidades' %}"
+        data-materials='{ {% for material in materials%}
+                        {% if not forloop.first %},{%endif%}
+                        "{{material.id}}":{
+                                        "density":"{{material.get_density_gcm3}}",
+                                        "diameter":"{{material.get_filament_diameter_mm}}",
+                                        "price_filament_KG":"{{material.get_price_filament_KG}}",
+                                        "power":"{{material.power}}",
+                                        "filament_diameter_mm":"{{material.get_filament_diameter_mm}}",
+                                        "printing_speed_mms":"{{material.get_printing_speed_mms}}",
+                                        "printing_speed_wall_mms":"{{material.get_printing_speed_wall_mms}}",
+                                        "profit_per_hour":"{{material.profit_per_hour}}"
+                                        }
+                        {%endfor%} }'
+        data-wall-volume-mm="{{product.get_wall_volume_mm}}"
+        data-infill-percentaje="{{product.get_infill_percentaje}}"
+        data-position-x="{{product.get_position_x}}"
+        data-position-y="{{product.get_position_y}}"
+        data-position-z="{{product.get_position_z}}"
+        data-rotation-x="{{product.get_rotation_x}}"
+        data-rotation-y="{{product.get_rotation_y}}"
+        data-rotation-z="{{product.get_rotation_z}}"
+        data-min-scale="{{product.get_min_size_percentaje}}"
+        data-max-scale="{{product.get_max_size_percentaje}}"
+        defer></script>
+
+{% endblock %}

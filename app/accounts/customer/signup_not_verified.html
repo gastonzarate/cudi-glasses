@@ -1,0 +1,24 @@
+{% extends "customer/login_registration.html" %}
+{%load i18n%}
+
+{%block title %}
+    {% trans 'No pudimos verificar su correo ' %}
+{% endblock %}
+
+{%block url_go_back %}{% url 'customer:register' %}{%endblock%}
+{% block title_navbar %}{% trans "Nueva cuenta" %}{%endblock%}
+
+
+{%block content_register %}
+    <div class="card border-0">
+        <div class="card-body">
+            <div class="text-center">
+                <h4 class="margin-bottom-1x">{% trans "Correo no verificado"%}</h4>
+              </div>
+            <div class="text-center">
+                <p>{% trans "Iniciá sesión para recibir un nuevo código."%}</p>
+                <a href="{% url 'customer:login' %}"><button class="btn btn-success btn-pill">{% trans "Iniciar sesión"%}</button></a>
+            </div>
+        </div>
+    </div>
+{% endblock%}

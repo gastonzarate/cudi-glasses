@@ -1,0 +1,31 @@
+{% load display_tags %}
+{% load i18n %}
+
+
+{% if paginator.num_pages > 1 %}
+    {% with page_num=page_obj.number  %}
+
+    <div class="row mx-0">
+        <div class="col-4 text-right px-0">
+            {% if page_obj.has_previous %}
+            <a class="btn btn-link-secondary mx-0"
+                href="?{% get_parameters page %}page={{ page_obj.previous_page_number }}">
+                {% trans "Anterior" %}
+            </a>
+            {% endif %}
+        </div>
+        <div class="col-4 text-center px-0">
+            <a href="#" class="btn btn-link-secondary mx-0"><b>{{page_num}}</b></a>
+        </div>
+        <div class="col-4 text-left px-0">
+            {% if page_obj.has_next %}
+            <a class="btn btn-link-secondary mx-0 px-1"
+               href="?{% get_parameters page %}page={{ page_obj.next_page_number }}">
+                {% trans "Siguiente" %}
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    <p class="text-muted text-xxs text-center mx-0 mb-0 py-2 ">Pagina {{page_num}} de {{paginator.num_pages}}</p>
+    {% endwith %}
+{% endif %}

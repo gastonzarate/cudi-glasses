@@ -1,0 +1,274 @@
+{% extends 'layout.html'%}
+{% load staticfiles %}
+{% load i18n %}
+
+{% block extrastyles %}
+<link href="{% static 'css/sweetalert.css' %}" rel="stylesheet">
+{% endblock %}
+
+{% block faqs_active %}
+active
+{% endblock %}
+
+{% block faqs_active_mobile %}
+active
+{% endblock %}
+
+{% block bar_navigation_title %}{% trans 'FAQs' %}{%endblock%}
+{% block bar_navigation_list_complete%}{%endblock%}
+
+{%block content_wrapper%}
+<!-- Page Content-->
+<div class="container pb-3">
+    <div class="row">
+        <!-- Side Menu-->
+        <div class="col-lg-3 col-md-4">
+            <nav class="list-group">
+                <a id="populars" class="list-group-item active" href="#">
+                {% trans "Preguntas mas populares" %}</a>
+                <a id="shipment" class="list-group-item" href="#">{% trans "Envio" %}</a>
+                <a id="makers" class="list-group-item" href="#">
+                {% trans "Asociados" %}</a>
+                <a class="list-group-item" href="#more_questions">
+                {% trans "Tengo otras dudas" %}</a>
+            </nav>
+            <div class="pb-3 hidden-md-up"></div>
+        </div>
+        <!-- Content-->
+        <div class="col-lg-9 col-md-8">
+            <div class="accordion" id="accordion" role="tablist">
+                <div class="card populars">
+                    <div class="card-header" role="tab">
+                        <h6>
+                            <a href="#collapseOne" data-toggle="collapse">{% trans "¿Qué método de pagos puedo usar?" %}</a>
+                        </h6>
+                    </div>
+                    <div class="collapse show" id="collapseOne" data-parent="#accordion" role="tabpanel">
+                        <div class="card-body">
+                            <p>{% blocktrans %} Nuestro proceso de pago es a través de MercadoPago, en esta plataforma
+                                podrás realizar tus pagos de manera online, con diferentes métodos de pago como Tarjeta
+                                de Crédito hasta en 12 Cuotas, Tarjeta de Débito, Efectivo en diferentes puntos de pago
+                                o con saldo en tu cuenta de MercadoPago. Esta información es brindada por MercadoPago al
+                                momento de realizar la transacción. {% endblocktrans%}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card populars">
+                    <div class="card-header" role="tab">
+                        <h6>
+                            <a class="collapsed" href="#collapseTwo" data-toggle="collapse">
+                                {% trans "¿Qué colores puedo seleccionar?" %}</a>
+                        </h6>
+                    </div>
+                    <div class="collapse" id="collapseTwo" data-parent="#accordion" role="tabpanel">
+                        <div class="card-body">{% blocktrans %}Cuando estás visualizando tu producto, se te
+                            mostrará la gama de colores disponibles para la impresión. Estos también dependen
+                            del material que elijas.{% endblocktrans %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card populars">
+                    <div class="card-header" role="tab">
+                        <h6>
+                            <a class="collapsed" href="#collapseNine" data-toggle="collapse">
+                                {% trans "¿Qué puedo editar de mi producto? " %}
+                            </a>
+                        </h6>
+                    </div>
+                    <div class="collapse" id="collapseNine" data-parent="#accordion" role="tabpanel">
+                        <div class="card-body">{% blocktrans %}Por ahora solo permitimos editar el color y el tamaño de tu
+                            diseño para que tengas tu producto ideal. Estamos trabando en nuevas
+                            características para que puedas personalizar más tu producto.{% endblocktrans %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card populars">
+                    <div class="card-header" role="tab">
+                        <h6>
+                            <a class="collapsed" href="#collapseThree" data-toggle="collapse">
+                                {% trans "¿Puedo imprimir en más de un color?" %}</a>
+                        </h6>
+                    </div>
+                    <div class="collapse" id="collapseThree" data-parent="#accordion" role="tabpanel">
+                        <div class="card-body">{% blocktrans %}Por ahora no contamos con asociados que
+                            impriman en diferentes colores al mismo tiempo.{% endblocktrans %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card populars">
+                    <div class="card-header" role="tab">
+                        <h6>
+                            <a class="collapsed" href="#collapseFour" data-toggle="collapse">
+                                {% trans "¿En qué materiales puedo imprimir?" %}</a>
+                        </h6>
+                    </div>
+                    <div class="collapse" id="collapseFour" data-parent="#accordion" role="tabpanel">
+                        <div class="card-body">
+                            <p>{% trans "Actualmente trabajamos con material plástico de distintos tipos, entre ellos:" %}</p>
+                            {% for material in materials %}
+                                <p>{{material.get_name}}: {{material.get_description}}</p>
+                            {%endfor%}
+                        </div>
+                    </div>
+                </div>
+                <div class="card shipment">
+                    <div class="card-header" role="tab">
+                        <h6>
+                            <a class="collapsed" href="#collapseFive" data-toggle="collapse">
+                                {% trans "¿Cuáles son las formas de envío?" %}
+                            </a>
+                        </h6>
+                    </div>
+                    <div class="collapse" id="collapseFive" data-parent="#accordion" role="tabpanel">
+                        <div class="card-body">{% blocktrans %}Durante la compra podrás especificar qué métodos de envío
+                            utilizar. Podes elegir entre retirar el producto en el domicilio del asociado o que te envíen
+                            el producto por correo con MercadoEnvíos.{% endblocktrans %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card shipment">
+                    <div class="card-header" role="tab">
+                        <h6>
+                            <a class="collapsed" href="#collapseSix" data-toggle="collapse">
+                                {% trans "¿Cuánto tiempo demora el envío?" %}
+                            </a>
+                        </h6>
+                    </div>
+                    <div class="collapse" id="collapseSix" data-parent="#accordion" role="tabpanel">
+                        <div class="card-body">{% blocktrans %}
+                            Si elegiste MercadoEnvios, se te informará el tiempo de envío hacia tu domicilio durante la
+                            compra. Es importante tener en cuenta el tiempo de impresión que será informado a la hora de hacer la compra. {% endblocktrans %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card shipment">
+                    <div class="card-header" role="tab">
+                        <h6><a class="collapsed" href="#collapseSeven" data-toggle="collapse">
+                            {% trans "¿Hacen envíos internacionales?" %}</a>
+                        </h6>
+                    </div>
+                    <div class="collapse" id="collapseSeven" data-parent="#accordion" role="tabpanel">
+                        <div class="card-body">
+                            {% trans "Por el momento Cudi solo brinda el servicio en Argentina." %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card shipment">
+                    <div class="card-header" role="tab">
+                        <h6><a class="collapsed" href="#collapseEigth" data-toggle="collapse">
+                            {% trans "¿Cómo puedo hacer un seguimiento de mi compra?" %}</a></h6>
+                    </div>
+                    <div class="collapse" id="collapseEigth" data-parent="#accordion" role="tabpanel">
+                        <div class="card-body">
+                            {% blocktrans %}Una vez realizada la compra podrás acceder a tu perfil
+                            ingresando con tu cuenta, y hacer el seguimiento de tus órdenes
+                            de compra.{% endblocktrans %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card makers">
+                    <div class="card-header" role="tab">
+                        <h6><a class="collapsed" href="#collapseTen" data-toggle="collapse">
+                            {% trans "¿Puedo asociarme como creador?" %}</a></h6>
+                    </div>
+                    <div class="collapse" id="collapseTen" data-parent="#accordion" role="tabpanel">
+                        <div class="card-body">{% blocktrans %}Para asociarte es necesario que
+                            cumplas los requisitos necesarios, y que completes el {% endblocktrans %}
+                            <a href="{% url 'promotions:got_a_printer' %}" class="link-unstyled">
+                                <b>{% trans "formulario de inscripción" %}</b>.
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card populars">
+                    <div class="card-header" role="tab">
+                        <h6><a class="collapsed" href="#collapseTwelve" data-toggle="collapse">
+                            {% trans "¿Que pasa cuando hago una compra?" %}</a></h6>
+                    </div>
+                    <div class="collapse" id="collapseTwelve" data-parent="#accordion" role="tabpanel">
+                        <div class="card-body">{% blocktrans %}Cuando estas por realizar una compra deberás seleccionar un asociado verificado que será el encargado de imprimir tu producto. Una vez confirmada la compra, el asociado recibirá tu orden y fabricara tu producto procediendo a realizar la entrega. Tu compra y tu dinero están protegidos durante todo momento, y solo serán entregados al asociado una vez recibas tu producto. {%endblocktrans %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card populars">
+                    <div class="card-header" role="tab">
+                        <h6><a class="collapsed" href="#collapseThirteen" data-toggle="collapse">
+                            {% trans "¿Que pasa si llega en malas condiciones, esta roto o tiene mala calidad? " %}</a></h6>
+                    </div>
+                    <div class="collapse" id="collapseThirteen" data-parent="#accordion" role="tabpanel">
+                        <div class="card-body">{% blocktrans %}Si tu producto llego en malas condiciones, con una falla o
+                            daños, dejanos un mensaje en nuestro soporte y te contactaremos enseguida para resolver tu
+                            inconveniente. {% endblocktrans %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card populars">
+                    <div class="card-header" role="tab">
+                        <h6><a class="collapsed" href="#collapseFourteen" data-toggle="collapse">
+                            {% trans "¿Esta asegurada mi compra y mi dinero?" %}</a></h6>
+                    </div>
+                    <div class="collapse" id="collapseFourteen" data-parent="#accordion" role="tabpanel">
+                        <div class="card-body">{% blocktrans %}Tu dinero y tu compra están protegidas en todo momento.
+                            Para que una persona se asocie a Cudi debe brindarnos información que nos
+                            garantice que cumpla con las condiciones establecidas en Cudi, para poder garantizarte la
+                            confianza a la hora de realizar tu compra. Siempre es recomendado mantener tu compra dentro
+                            de los margenes de nuestra plataforma para evitar inconvenientes. {%endblocktrans %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card populars">
+                    <div class="card-header" role="tab">
+                        <h6><a class="collapsed" href="#collapseFiveteen" data-toggle="collapse">
+                            {% trans "¿Puedo hacer una devolución?" %}</a></h6>
+                    </div>
+                    <div class="collapse" id="collapseFiveteen" data-parent="#accordion" role="tabpanel">
+                        <div class="card-body">{% blocktrans %}Solo es posible hacer una devolución cuando el producto fue
+                            impreso con mala calidad, o cuando el producto llego con fallas o daños de impresión y no del diseño. Para eso es
+                            necesario que nos escribas un mensaje en nuestro formulario de soporte.{%endblocktrans %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <h3 class="mt-4 text-center" id="more_questions">{% trans "¿Tenes otras dudas?" %}</h3>
+            <p class="text-muted text-center mb-30">{% blocktrans %}Preguntanos, te responderemos en menos de 24hs.{% endblocktrans %}</p>
+            <form class="row" id="form">
+                <div class="col-sm-6">
+                    <div class="form-group">
+                        <label for="id_name">{% trans "Nombre" %}</label>
+                        <input class="form-control form-control-pill" type="text" id="id_name" required>
+                    </div>
+                </div>
+                <div class="col-sm-6">
+                    <div class="form-group">
+                        <label for="id_email">{% trans "Email" %}</label>
+                        <input class="form-control form-control-pill" type="email" id="id_email" required>
+                    </div>
+                </div>
+                <div class="col-12">
+                    <div class="form-group">
+                        <label for="id_description">{% trans "Pregunta" %}</label>
+                        <textarea class="form-control form-control-pill" id="id_description" rows="8" required></textarea>
+                    </div>
+                </div>
+            </form>
+            <div class="col-12 col-md-4 offset-md-4 text-center">
+                    <button class="btn btn-success btn-pill btn-block" id="btn-form">
+                         {% trans "Enviar Pregunta " %}
+                        &nbsp;
+                        <span class="loader sr-only"></span>
+                    </button>
+            </div>
+        </div>
+    </div>
+</div>
+{%endblock%}
+
+{% block extrascripts %}
+<script src="{% static 'js/sweetalert.min.js' %}"></script>
+<script src="{% static 'js/promotions/faqs.js' %}" id="faqs-script"
+        data-url-form='{% url "promotions:new_question_support" %}'
+        data-csrf-token='{{csrf_token}}'
+        data-question-error-title="{% trans 'Ocurrió un error'%}"
+        data-question-sent-title="{% trans 'Tu consulta fue enviada'%}"
+        data-question-sent-body="{% trans 'Te escribiremos a tu email muy pronto.' %}"></script>
+{% endblock %}

@@ -1,0 +1,445 @@
+{% extends "layout.html" %}
+{% load staticfiles %}
+{% load thumbnail %}
+{% load i18n %}
+{% load currency_filters %}
+{% load widget_tweaks %}
+{% load category_tags %}
+
+{%block extrastyles%}
+    <link rel="stylesheet" href="/static/css/animate.css">
+{%endblock%}
+
+{% block title %}
+{% trans "Carrito" %} | {{ block.super }}
+{% endblock %}
+
+
+{% block bar_navigation_title %}{% trans "Carrito" %}{%endblock%}
+{% block bar_navigation_list_complete%}
+{%endblock%}
+
+
+{# Hide mini-basket so we don't have two baskets to keep in sync #}
+{% block mini_basket %}{% endblock %}
+{% block mini_basket_mobile %}{% endblock %}
+
+{%block content_wrapper%}
+{# Use a partial template so that AJAX can be used to re-render basket #}
+
+{% include 'partials/modal_quantity.html' %}
+
+<!--Modal Voucher-->
+<div class="modal fade" id="voucherModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-sm" role="document">
+    <div class="modal-content">
+      <div class="modal-header ">
+        <h4 class="modal-title">{% trans "Obtené tú beneficio" %}</h4>
+        <button class="close" type="button" data-dismiss="modal" aria-label="{% trans 'Cerrar' %}">
+            <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+          <input type="text" class="form-control bg-white" id="coupon-code" placeholder="{% trans 'Ingresa el codigo' %}">
+          <button class="btn btn-primary btn-block btn-coupon">{% trans "Continuar" %}</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!--Modal Voucher-->
+<div class="modal fade" id="shippingModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-sm" role="document">
+    <div class="modal-content">
+      <div class="modal-header ">
+        <h4 class="modal-title">{% trans "Ingresá tu codigo postal" %}</h4>
+        <button class="close" type="button" data-dismiss="modal" aria-label="{% trans 'Cerrar' %}">
+            <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body text-center">
+          <input type="text" class="form-control bg-white mb-3" placeholder="5006" id="cp-shipping">
+          <a href="https://www.andreani.com/buscador-de-codigos-postales" class="link-no-decoration text-xs mb-3" target="_blank">
+              {% trans "Averiguar mi codigo postal" %}
+          </a>
+          <button class="btn btn-primary btn-block" id="btn-add-postal-code"
+            onclick="ga('send','event','Button','Click','Add Postal Code')">
+              {% trans "Continuar" %}
+              <span class="loader loader-primary sr-only loader-shipping"></span>
+          </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- Page Content-->
+<div class="container mb-1 px-0 px-md-2 min-vh-100">
+    {% if basket_warnings %}
+    {% for warning in basket_warnings %}
+    <!-- Alert-->
+    <div class="alert alert-warning alert-dismissible fade show text-center py-2 mb-1">
+        <span class="alert-close" data-dismiss="alert"></span>
+        <i class="fa fa-redo"></i>&nbsp;&nbsp;{{ warning|safe }}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if error %}
+    <div class="alert alert-danger alert-dismissible fade show text-center py-2 mb-1">
+        <span class="alert-close" data-dismiss="alert"></span>
+            <i class="fas fa-exclamation-circle"></i> {{ error }}
+        </div>
+   </div>
+    {% endif %}
+
+
+    {% if upsell_messages %}
+    <div class="well">
+        {% for upsell in upsell_messages %}
+        <!-- Alert-->
+        {% blocktrans with message=upsell.message url=upsell.offer.get_absolute_url offer_name=upsell.offer.name %}
+        <div class="alert alert-offer alert-dismissible fade show text-center py-2 mb-1">
+            <span class="alert-close" data-dismiss="alert"></span>
+            <i class="icon-info"></i> {{ message }} para acceder a
+            <a href="{{ url }}"><b>{{ offer_name }}</b>.</a>
+        </div>
+        {% endblocktrans %}
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% if not basket.is_empty %}
+        <!-- Shopping Cart Desktop-->
+        <div class="table-responsive shopping-cart d-none d-md-block basket">
+            <table class="table">
+                {% block basket_form_headers %}
+                <thead>
+                <tr>
+                    <th class="py-1 text-muted">{% trans "Productos" %}</th>
+                    <th class="py-1 text-center text-muted">{% trans "Cantidad" %}</th>
+                    <th class="py-1 text-center text-muted">{% trans "Descuento" %}</th>
+                    <th class="py-1 text-center text-muted">{% trans "Subtotal" %}</th>
+                    <th></th>
+                </tr>
+                </thead>
+                {% endblock %}
+                <tbody class="products-body">
+                    {% for line in basket.all_lines %}
+                    {% with product=line.get_product %}
+                    <tr class="row-{{line.id}}">
+                        <td>
+                            <div class="product-item">
+                                {% with image=product.get_primary_image_url %}
+                                <div class="objetfit">
+                                    <img src="{{ image }}" alt="{{ product.get_title }}">
+                                </div>
+                                {% endwith %}
+                                <div class="product-info">
+                                    <h3 class="name-product-cart mb-1">
+                                        {{ product.get_title }}
+                                    </h3>
+
+                                    <div class="m-0">
+                                        <div class="d-inline-block">{% trans "Largo:"%} {{line.get_x_product_round}}<small class=" pr-3"> mm</small></div>
+                                        <div class="d-inline-block">{% trans "Altura:"%} {{line.get_z_product_round}} <small class=" pr-3"> mm</small></div>
+                                        <div class="d-inline-block">{% trans "Profunfidad:"%} {{line.get_y_product_round}} <small class="pr-3"> mm</small> </div>
+                                    </div>
+                                    <p class="m-0"> {{line.get_weight}} grs</p>
+                                    <p class="m-0"> {{line.get_infill_text}}</p>
+                                    <span class="color mb-3" style="background-color:{{line.get_color.get_hex}}"></span>
+                                    <a data-toast="" data-toast-position="bottomCenter" data-toast-type="warning"
+                                       data-toast-icon="icon-alert-triangle"
+                                       data-toast-title="<a class='btn-delete-line-basket link-unstyled' id='deletetoasttit-{{line.id}}'>{% trans 'Eliminaste tu producto' %}</a>"
+                                       data-toast-message="<a class='btn-delete-line-basket link-unstyled' id='deletetoastsub-{{line.id}}'>{% trans '¿Te arrepentiste?'%} &nbsp;&nbsp;&nbsp;&nbsp;{% trans 'DESHACER'%}</a>"
+                                       class="btn btn-link-primary btn-sm pl-0 mb-0 btn-delete-line-basket" id="delete-{{line.id}}" data-toggle="tooltip"
+                                       data-behaviours="remove" title="{% trans 'Quitar' %} {{ product.get_title }}">{% trans "Eliminar"%}</a>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <div class="count-input">
+                                <input type="number" class="form-control bg-white quantity-desktop" id="quantity-desktop-{{line.id}}" value="{{line.get_quantity}}">
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <span class="discount-{{line.id}} {% if not line.has_discount %}sr-only{%endif%}">$
+                                <span class="discount-of-price-{{line.id}}">{{line.discount}}</span>
+                            </span>
+                            <span class="no-discount-{{line.id}} {% if line.has_discount %}sr-only{%endif%}">-</span>
+                        </td>
+                        <td class="text-center text-lg">$ <span class="subtotal price-line-{{line.id}}">{{line.subtotal}}</span>
+                        </td>
+                    </tr>
+                    {% endwith %}
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <!-- Shopping Cart Mobile-->
+        <div class="d-block d-md-none mt-2 rounded px-1 basket">
+        {% for line in basket.all_lines %}
+            {% with product=line.get_product %}
+            <div class="media mb-3 row-{{line.id}}">
+                {% with image=product.get_primary_image_url %}
+                        <div class="objetfit">
+                            <img class="d-flex rounded align-self-start mr-2 mt-1"
+                                 src="{{ image }}" alt="{{ product.get_title }} " width="100" >
+                        </div>
+                {% endwith %}
+
+                <div class="media-body">
+                    <div class="btn-group float-right m-0">
+                        <button class="btn btn-link-secondary" type="button"
+                                data-toggle="dropdown">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                        <div class="dropdown-menu">
+                        <a data-toast="" data-toast-position="bottomCenter" data-toast-type="warning"
+                           data-toast-icon="icon-alert-triangle"
+                           data-toast-title="<a class='btn-delete-line-basket link-unstyled' id='deletetoast-{{line.id}}'>{% trans 'Eliminaste tu producto' %}</a>"
+                           data-toast-message="<a class='btn-delete-line-basket link-unstyled' id='deletetoastm-{{line.id}}'>{% trans '¿Te arrepentiste?'%} &nbsp;&nbsp;&nbsp;&nbsp;{% trans 'DESHACER'%}</a>"
+                           class="dropdown-item btn-delete-line-basket" id="deletem-{{line.id}}" data-toggle="tooltip"
+                           data-behaviours="remove" title="{% trans 'Quitar' %} {{ product.get_title }}">{% trans "Eliminar"%}</a>
+
+
+                        </div>
+                    </div>
+                        <span class="mt-0 mb-1 text-lg"><b>{{line.get_product.get_title}}</b></span>
+                    <div class="d-block text-sm ">
+                            <div class="text-muted">
+                                <span class="x-size">{{line.get_x_product_round}}</span> cm
+                                <small class=" pr-3">{% trans "de largo."%}</small>
+                            </div>
+                            <div class="text-muted">
+                                <span class="y-size">{{line.get_y_product_round}}</span> cm
+                                <small class="pr-3"> {% trans "de profundidad"%} </small>
+                            </div>
+                            <div class="text-muted">
+                                <span class="z-size">{{line.get_z_product_round}}</span> cm
+                                <small class=" pr-3">{% trans "de altura"%} </small>
+                            </div>
+                            <div class="text-muted"><span class="weight">{{line.get_weight}}</span> grs</div>
+                            <div class="text-muted">{{line.get_infill_text}}</div>
+                            <span class="color mb-1" style="background-color:{{line.get_color.get_hex}}"></span>
+                            <p class="text-right m-0  pr-1 text-muted text-xxs discount-{{line.id}}
+                                {% if not line.has_discount %}sr-only{%endif%}">
+                                <del>$<span class="price-without-discount-{{line.id}}">{{line.subtotal_whitout_discount}}</span></del>
+                            </p>
+
+                        <div>
+                            <button type="button" data-toggle="modal" data-target="#quantityModal" class="btn btn-link-secondary
+                            m-0 text-xxs pt-1 btn-line-quantity" id="button-line-{{line.id}}">
+                                <span class="quantity-line-{{line.id}}">{{line.get_quantity}}</span> {% trans "unidad"%}
+                                <i class="fa fa-chevron-down"></i>
+                            </button>
+                            <span class="float-right pr-1 text-lg" style="padding-top:15px;">$<span class="price-line-{{line.id}}">{{line.subtotal}}</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endwith %}
+        {% endfor %}
+        </div>
+        <div class="border-top row mx-0 basket" id="resume-checkout">
+            <div class="col-6 py-3 border-bottom ">
+                <small>
+
+                    <a href="#"
+                       {%if basket.get_creator %}
+                       data-toggle="modal" data-target="#voucherModal"
+                       {%else%}
+                       title="{% trans 'Primero elegí donde crear tus productos.'%}"
+                       data-toggle="tooltip"
+                      {%endif%}
+                       class="link-no-decoration">{% trans "Tengo un cupon" %}</a>
+                </small>
+            </div>
+            <div class="col-6 py-3 border-bottom text-right">
+                <small>
+                    <a class="link-unstyled "
+                       id="empty-basket" href="#"
+                        onclick="ga('send','event','Button','Click','Empty Basket')">
+                        {% trans "Vaciar carrito" %}</a>
+                </small>
+            </div>
+            <form class="coupon-form sr-only" method="post">
+                <input class="form-control form-control-sm" type="text" placeholder="{% trans 'Codigo'%}" required>
+                <button class="btn btn-outline-primary btn-sm" type="submit">{% trans "Aplicar Cupon" %}</button>
+            </form>
+            {% if basket.get_creator %}
+            <div class="col-12 pt-3 text-right bg-secondary ">
+                <p class="m-0 p-0">
+                    <a href="{% url 'select_creator_basket' %}"
+                       onclick="ga('send','event','Button','Click','Change Creator')"
+                       class="btn btn-outline-primary btn-pill btn-sm my-0">
+                        {% trans "Cambiar"%}
+                    </a>
+                </p>
+            </div>
+            <div class="col-4 pb-4 bg-secondary text-right">
+                <img src="{{basket.get_creator.get_logo}}" class="img-fluid rounded-circle mx-2 "
+                 style="border: 1px solid #f7f7f7" width="100" alt="{{basket.get_creator}}">
+            </div>
+            <div class="col-8 text-left pb-4 bg-secondary ">
+                <h6 class="mb-0">{{basket.get_creator.get_name}}</h6>
+                <p class="card-text m-0">
+                    <i class="{% if basket.get_creator.get_score > 0 %}fa text-warning{%else%}far{%endif%} fa-star"></i>
+                    <i class="{% if basket.get_creator.get_score > 1 %}fa text-warning{%else%}far{%endif%} fa-star"></i>
+                    <i class="{% if basket.get_creator.get_score > 2 %}fa text-warning{%else%}far{%endif%} fa-star"></i>
+                    <i class="{% if basket.get_creator.get_score > 3 %}fa text-warning{%else%}far{%endif%} fa-star"></i>
+                    <i class="{% if basket.get_creator.get_score > 4 %}fa text-warning{%else%}far{%endif%} fa-star"></i>
+                </p>
+                <p class="m-0 p-0 text-xs">{{basket.get_creator.get_full_country}}</p>
+                <p class="m-0 p-0 text-xs">{{basket.get_creator.get_time_availability}}</p>
+                <p class="m-0 p-0 text-xs">{{basket.get_creator.get_full_address}}</p>
+
+            </div>
+            <div class="col-12 text-center bg-secondary border-bottom ">
+                <p class="text-xs"><em>{% trans "Este asociado imprimirá tus productos" %}</em></p>
+            </div>
+            {%else%}
+            <div class="col-12 text-center px-0 py-5 mb-3 border-bottom bg-secondary">
+                <i class="fas fa-map-marker-alt fa-3x pb-2"></i>
+                <h6>{% trans "Elegí donde crear tus productos" %}</h6>
+                <a href="{% url 'select_creator_basket' %}" class="btn btn-success btn-pill" id="btn-creator"
+                    onclick="ga('send','event','Button','Click','First Select Creator')">
+                    {% trans "Elegir un asociado"%}
+                </a>
+            </div>
+            {%endif%}
+            {% if basket.get_creator %}
+            <div class="col-12 text-center pt-3 shipping-true
+            {% if not user.get_postal_code or not basket.get_shipping %}sr-only{%endif%}">
+                <a href="#" class="link-no-decoration text-xs" id="btn-change-postal-code"
+                    onclick="ga('send','event','Button','Click','Change Postal Code')">
+                    <em>{% trans "Cambiar código postal" %} (<span id="postal-code">{{user.get_postal_code}}</span>)</em>
+                </a>
+            </div>
+            <div class="col-7 pt-3">
+               <p class="text-lg mb-1">{% trans "Estará impreso" %}</p>
+            </div>
+            <div class="col-5 pt-3 text-right" >
+                <p title="{% trans 'El tiempo puede variar segun el creador. No incluye el tiempo de envio.'%}"
+                   class="text-lg"
+                   data-toggle="tooltip" id="print-date">
+
+                </p>
+            </div>
+            <div class="col-7 pt-3 shipping-false">
+               <p class="text-lg mb-0">{% trans "Retiro en" %}</p>
+
+            </div>
+            <div class="col-5 pt-3 text-right shipping-false">
+                <p class="text-lg mb-0">{{basket.get_creator.get_full_address}}</p>
+            </div>
+            <div class="col-7 pt-3 shipping-true {% if not basket.get_shipping %}sr-only{%endif%}">
+                <p class="text-lg mb-0">
+                   {% trans "Envio" %} <span id="shipping-name"></span>
+               </p>
+               <p class="text-xs">
+                   <a href="#" class="link-no-decoration" id="change-shipping"></a>
+               </p>
+            </div>
+
+            <div class="col-5 text-xl pt-3 text-right shipping-true {% if not basket.get_shipping %}sr-only{%endif%}">
+                <p class="text-lg ">$ <span class="shipping" id="shipping-cost"></span></p>
+            </div>
+
+            <div class="col-7 pt-3 shipping-true {% if not basket.get_shipping %}sr-only{%endif%}">
+               <p class="text-lg ">
+                   <span>{% trans "Llega" %} </span>
+                   <span class="between-shipping">{% trans "entre" %}</span>
+                   <span class="only-shipping">{% trans "el" %}</span>
+               </p>
+            </div>
+            <div class="col-5 text-xl pt-3 text-right shipping-true {% if not basket.get_shipping %}sr-only{%endif%}" >
+                <p class="text-lg m-0"><span id="shipping-date-start"></span>
+                    <span class="between-shipping">{% trans "y" %}</span>
+                    <span id="shipping-date-end"></span>
+                </p>
+            </div>
+            <div class="col-12 pb-2">
+                <a href="#" class="btn-link-primary text-lg link-no-decoration shipping-false
+                 {% if basket.get_shipping%}sr-only{%endif%}" id="btn-add-shipping"
+                onclick="ga('send','event','Button','Click','Add Shipping')">
+                    <small>{% trans "Agregar envío" %} <i class="fa fa-truck"></i> </small>
+                </a>
+                <a href="#" class="{% if not basket.get_shipping %}sr-only {%endif%} btn-link-primary
+                text-lg shipping-true link-no-decoration" id="btn-remove-shipping"
+                onclick="ga('send','event','Button','Click','Remove Shipping')">
+                    <small>{% trans "Retirar en el creador" %} <i class="fas fa-walking"></i></small>
+                </a>
+                <span class="loader loader-primary sr-only loader-shipping"></span>
+            </div>
+            <div class="col-7 pt-3 {%if not basket.discounts%} sr-only {%endif%}discount-label">
+               <p class="text-lg mb-1">{% trans "Descuento" %}</p>
+            </div>
+            <div class="col-5 pt-3 text-right {%if not basket.discounts%} sr-only {%endif%}discount-label" >
+                <p class="text-lg">-$<span id="discount">{{basket.discounts}}</span></p>
+            </div>
+            <div class="col-7 pt-3">
+               <p class="text-xl ">{% trans "Total" %}</p>
+            </div>
+            <div class="col-5 text-xl pt-3 text-right" >
+                <p class="text-xl">
+                    $ <span class="total">{{basket.get_total}}</span>
+                </p>
+            </div>
+            {%endif%}
+        </div>
+        {% if basket.get_creator %}
+        <div class="shopping-cart-footer px-1 basket" id="footer-cart">
+            <div class="column">
+                <a class="link-no-decoration d-none d-sm-block-inline" href="{% url 'catalogue:index'%}">
+                    <i class="icon-arrow-left"></i>&nbsp;{% trans "Tienda"%}</a>
+            </div>
+            <div class="column">
+                <form method="post" action="{% url 'checkout:preview' %}" id="place_order_form" onsubmit="ga('ec:setAction','checkout',{'step':3,'creator':'{{basket.get_creator.get_name}}'})" >
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="place_order" />
+                    <button class="btn btn-success btn-pill btn-lg" type="submit" style="min-width:225px" id="btn-buy" >
+                        {% trans "COMPRAR AHORA" %}</button>
+
+                </form>
+            </div>
+        </div>
+        {% endif %}
+        {% endif %}
+
+        <div class="{% if not basket.is_empty  %}d-none{%endif%} empty-basket-text text-center mt-5 py-3 h-100" style="min-height:100vh;">
+            <p>{% trans "No tenes productos acá." %}</p>
+            <div class="col-10 offset-1 col-md-4 offset-md-4 px-0 mb-5 ">
+                <a href="{% url 'catalogue:upload_design' %}" class="btn btn-success btn-pill">{% trans "Subí tu diseño"%}</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extrascripts %}
+<script src="{% static 'js/basket/basket.js' %}"
+        id="basket-script" data-emptybasket-url="{% url 'basket:empty_basket' %}"
+        data-url-login = "{% url 'customer:login' %}?next={% url 'index' %}"
+        data-csrf-token='{{csrf_token}}'
+        data-show-categories-product="false"
+        data-time-print-in-hours="{{basket.get_time_in_hours}}"
+        data-size-package="{{basket.get_size_package_mercado_envios}}"
+        data-deletelinebasket-url="{% url 'basket:delete_line_basket' %}"
+        data-shipping-cost-url="{% url 'basket:shipping_cost' %}"
+        data-quantity-none-text="{% trans 'Ingresa una cantidad para continuar' %}"
+        data-text-postal-code-error="{% trans 'Verifique su codigo postal' %}"
+        data-error-shipment="{% trans 'Paquete demasiado grande o pesado. Máximo 70cmx70cmx70cm, 25Kg.' %}"
+        data-quantity-zero-text="{% trans 'Ingresa una cantidad mayor a cero para continuar' %}"
+        data-error-quantity-more-999999="{% trans 'La cantidad no puede ser mayor a 999999.' %}"
+        data-quantity-url="{% url 'basket:change_quantity_line' %}"
+        data-add-shipping-url="{% url 'basket:add_shipping' %}"
+        data-add-voucher-url="{% url 'basket:add_voucher' %}"
+        data-text-unit="{% trans 'unidades' %}"
+        data-erroremptybasket-text="{% trans 'Ocurrió un error al vaciar al carrito, intentalo de nuevo.' %}"
+        data-error-delete-line="{% trans 'Ocurrió un error, intentelo nuevamente.' %}"
+        data-error-empty-voucher="{% trans 'Ingrese un código.' %}"
+        data-error-mercado-envios="{% trans 'Ocurrió un error, intentelo nuevamente.' %}"
+        data-creator-basket="{% if basket.get_creator %}{{basket.get_creator.id}}{%else%}-1{%endif%}"
+        data-url-save-for-later="{% url 'basket:save_for_later_line' %}">
+</script>
+{%endblock%}

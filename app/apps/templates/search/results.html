@@ -1,0 +1,94 @@
+{% extends "layout.html" %}
+
+{% load staticfiles %}
+{% load thumbnail %}
+{% load product_tags %}
+{% load i18n %}
+{% load category_tags %}
+
+
+{%block mobile-search%}{%endblock%}
+
+{% block bar_navigation %}{% endblock %}
+
+{% block html_class %}bg-secondary{%endblock%}
+{% block content_wrapper %}
+<div class="container-fluid px-0 bg-secondary">
+    {% if paginator.count %}
+        <div class="row mx-0">
+            <div class="col-12 px-0 text-md-center">
+                <p class="text-muted pl-1 pt-2 text-xs">
+                {% if paginator.num_pages > 1 %}
+                    {% blocktrans with start=page.start_index end=page.end_index num_results=paginator.count %}
+                        <strong>{{ num_results }}</strong> resultados encontrados (<strong>{{ start }}</strong>-<strong>{{ end }}</strong>)
+                    {% endblocktrans %}
+                {% else %}
+                    {% blocktrans count num_results=paginator.count %}
+                        <strong>{{ num_results }}</strong> resultado
+                    {% plural %}
+                        <strong>{{ num_results }}</strong> resultados encontrados
+                    {% endblocktrans %}
+                {% endif %}
+                </p>
+            </div>
+        </div>
+    {% endif %}
+
+    {% if page.object_list %}
+        <div class="well row mx-0">
+            {% for result in page.object_list %}
+            <div class="pb-1 rounded px-1 basket col-12 col-md-8 offset-md-2 px-0">
+                {% include 'catalogue/partials/product.html' with product=result.object %}
+            </div>
+            {% endfor %}
+        </div>
+        <div class="row mx-0">
+            <div class="col-12 col-md-8 offset-md-2 px-0">
+                {% include "partials/pagination.html" with page_obj=page %}
+            </div>
+        </div>
+    {% endif %}
+
+    {% if not paginator.count %}
+        <div class="row mx-0">
+            <div class="col-12 col-md-8 offset-md-2 px-0 mt-3">
+                <p class="text-muted pl-1 pt-1 text-lg text-center">
+                    {% trans "<strong>0</strong> resultados encontrados." %}
+                </p>
+            </div>
+            <div class="col-12 px-0">
+                <p class="text-center text-muted"><i class="fa fa-search fa-4x"></i></p>
+            </div>
+            {% if suggestion %}
+                <p class="pl-1">
+                {% url 'search:search' as search_url %}
+                {% blocktrans %}
+                    ¿Quisiste decir <a href="{{ search_url }}?q={{ suggestion }}">"{{ suggestion }}"</a>?
+                {% endblocktrans %}
+                </p>
+            {% endif %}
+            {% category_tree depth=1 as categories %}
+            {% if categories %}
+            <div class="col-12 text-center px-0 mt-5">
+                <h6 class="h6">{% trans "También podes ver categorías" %}</h6>
+            </div>
+            <div class="col-10 offset-1 col-md-4 offset-md-4 px-0 mb-5">
+                {%for category_tree in categories %}
+                    {%with category=category_tree.0%}
+                    <a href="{{category.get_absolute_url}}" class="btn btn-block btn-outline-secondary btn-pill">{{category.get_name}}</a>
+                    {%endwith%}
+                {%endfor%}
+            </div>
+            {%endif%}
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{%block extrascripts %}
+    <script src="{% static 'js/wishlists/wishlist_add.js'%}" id="wishlist-script"
+        data-csrf-token='{{csrf_token}}'
+        data-error-delete-line="{% trans 'Ocurrió un error, intentelo nuevamente.' %}"
+        data-url-favorite="{% url 'customer:wishlists-add-product' %}"></script>
+
+{%endblock%}

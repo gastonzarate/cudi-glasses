@@ -1,0 +1,148 @@
+{% extends "home_index.html" %}
+{% load staticfiles %}
+
+{% block head %}
+    {{block.super}}
+    <!-- Sweet Alert -->
+    <link href="{% static 'inspinia2/css/plugins/sweetalert/sweetalert.css' %}" rel="stylesheet">
+
+    <script src="{% static 'common/js/jquery-3.0.0.min.js' %}"></script>
+    {{form.media}}
+{% endblock %}
+
+{% block empleados %}active{% endblock %}
+{% block empleados_usuarios %}active{% endblock %}
+
+{% block here %} Usuarios{% endblock %}
+{% block list_here %}
+    <li>Empleados</li>
+    <li>Usuarios</li>
+
+{% endblock %}
+
+
+{% block contenido %}
+<div class="wrapper wrapper-content animated fadeInRight">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="ibox float-e-margins">
+                <div class="row">
+
+                    <div class="col-xs-3 col-md-1 col-md-offset-9 text-center">
+                        <small>Nuevo</small>
+                    </div>
+                    <div class="col-xs-3 col-md-1  text-center">
+                        <small>Desabilitar</small>
+                    </div>
+                    <div class="col-xs-3 col-md-1  text-center">
+                        <small>Restaurar</small>
+                    </div>
+
+                </div>
+                <div class="row">
+                    <div class="col-xs-3 col-md-1 col-md-offset-9 text-center">
+                        <a href="{% url 'nuevo_usuario' %}">
+                            <button class="btn btn-success">
+                                <i class="fa fa-plus fa-2x"></i>
+                            </button>
+                        </a>
+                    </div>
+                    <div class="col-xs-3 col-md-1  text-center">
+                        <button class="btn btn-success" id="delete">
+                            <i class="fa fa-times fa-2x"></i>
+                        </button>
+                    </div>
+                    <div class="col-xs-3 col-md-1  text-center">
+                        <button class="btn btn-success" id="restore">
+                            <i class="fa fa-arrow-up fa-2x"></i>
+                        </button>
+                    </div>
+                </div>
+            <div class="ibox-content">
+                <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Username</th>
+                        <th>Nombre</th>
+                        <th>Apellido</th>
+                        <th>Email</th>
+                        <th>Administrador</th>
+                        <th>Deshabilitado</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    {%for user in users %}
+                    <tr>
+                        <td><input type="radio" name="user_id" id="{{user.id}}"></td>
+                        <td><a href="{% url 'editar_usuario' id_usuario=user.id%}">{{user.get_username}}</a></td>
+                        <td>{{user.get_first_name}}</td>
+                        <td>{{user.get_last_name}}</td>
+                        <td>{{user.get_email}}</td>
+
+                        <td>
+                            {% if user.is_staff %}
+                            <i class="fa fa-check fa-2x"></i>
+                            {%else%}
+                            <i class="fa fa-times fa-2x"></i>
+                            {%endif%}
+                        </td>
+                        <td>
+                            {% if not user.is_active %}
+                                <i class="fa fa-check fa-2x"></i>
+                            {%else%}
+                            <i class="fa fa-times fa-2x"></i>
+                            {%endif%}
+                        </td>
+                    </tr>
+                    {%endfor%}
+                    </tbody>
+                </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}
+
+{% block javascript_custom %}
+<!-- Sweet alert -->
+<script src="{% static 'inspinia2/js/plugins/sweetalert/sweetalert.min.js' %}"></script>
+<script>
+    $(document).ready(function(){
+        $("#delete").click(function(){
+            id = getId();
+            console.log(id);
+            if(id){
+                
+                location.href = "{% url 'eliminar_usuario' %}?usuario_id=" + id;
+            }else{
+                swal({
+                    title: "Debe seleccionar un usuario",
+                    text: "Seleccione el usuario que desea eliminar."
+                });
+            }
+        });
+
+        $("#restore").click(function(){
+            id = getId();
+            console.log(id);
+            if(id){
+
+                location.href = "{% url 'restaurar_usuario' %}?usuario_id=" + id;
+            }else{
+                swal({
+                    title: "Debe seleccionar un usuario",
+                    text: "Seleccione el usuario que desea restaurar."
+                });
+            }
+        });
+
+        function getId(){
+            return $("input[name=user_id]:checked").attr("id");
+        }
+    });
+</script>
+{% endblock %}

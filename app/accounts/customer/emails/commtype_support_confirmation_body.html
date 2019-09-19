@@ -1,0 +1,14 @@
+{% extends "customer/emails/base.html" %}
+{% load i18n %}
+
+{% block title %}{{name}}{% trans " recibimos tu solicitud de soporte" %} {% endblock %}
+{% block preview_text %}{% trans "Hola" %} {{name}} {% trans ", recibimos tu problema"%}{% endblock %}*[
+{% block subtitle %}{{name}}{% trans " recibimos tu solicitud de soporte" %}{% endblock %}
+{% block tbody %}
+<p style="text-align:center !important;">{% trans "En un máximo de 24hs te responderemos, no te preocupes que vamos a ayudarte en lo que sea necesario."%}</p>&nbsp;<br>
+<br>
+<p>{% trans "Esta es la información que nos mandaste:"%}</p><br>
+<p>{% trans "Email:" %}{{email}} </p>
+<p>{% trans "Problema:" %}{{description}}</p>
+{% endblock %}
+

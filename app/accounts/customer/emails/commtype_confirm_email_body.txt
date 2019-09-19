@@ -1,0 +1,11 @@
+{% extends "customer/emails/base.txt" %}
+{% load i18n %}
+
+{% block title %}{% trans "Confirmá tu correo"%}{% endblock %}
+{% block tbody %}
+
+    {% trans "Hola, solo necesitamos confirmar que "%} {{user.get_email}} {% trans "es tu dirección de correo electrónico."%}
+    {% trans "Solo debes hacer click en el siguiente enlace y te redirigiremos automáticamente."%}
+    <a href="{{url}}">{% trans "Confirmar correo"%} </a>
+{% endblock %}
+

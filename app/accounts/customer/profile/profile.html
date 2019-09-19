@@ -1,0 +1,89 @@
+{% extends "customer/baseaccountpage.html" %}
+{% load i18n %}
+{% load staticfiles %}
+
+{% block extrastyles %}
+<link href="{% static 'css/sweetalert.css' %}" rel="stylesheet">
+{% endblock %}
+
+
+{% block content_account%}
+<!--Modal Delete User-->
+<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-sm" role="document">
+    <div class="modal-content">
+      <div class="modal-header ">
+        <h4 class="modal-title">
+            {% trans "Ingresa tu nombre para continuar" %}
+        </h4>
+        <button class="close" type="button" data-dismiss="modal" aria-label="{% trans 'Cerrar' %}">
+            <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+          <input type="text" class="form-control bg-white" id="id_name"
+                 name="name" placeholder="{% trans 'Ingresa tu nombre' %}">
+          <button class="btn btn-outline-primary btn-block" id="btn-delete">
+              {% trans "Si, quiero eliminar mi cuenta" %}
+              <span class="loader sr-only ld"></span>
+          </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="row">
+  <div class="col-12 text-center pb-3">
+      <h4>{% trans "Mis datos" %}</h4>
+  </div>
+</div>
+<form class="row" id="form">
+    <div class="col-md-8 offset-md-2">
+      <div class="form-group">
+        <label for="id_first_name">{% trans "Nombre" %}</label>
+        <input class="form-control form-control-pill" type="text"
+               id="id_first_name" name="first_name" value="{{form.first_name.value}}" required="required">
+      </div>
+    </div>
+    <div class="col-md-8 offset-md-2">
+      <div class="form-group">
+        <label for="id_last_name">{% trans "Apellido" %}</label>
+        <input class="form-control form-control-pill" type="text" id="id_last_name"
+               name="last_name" value="{{form.last_name.value}}" required="required">
+      </div>
+    </div>
+    <div class="col-12 col-md-6 offset-md-3">
+        <div class="d-flex flex-wrap justify-content-between align-items-center">
+            <button class="btn btn-primary btn-block btn-pill margin-right-none" id="btn-update" type="button">
+              {% trans "Actualizar mis datos"%}
+            <span class="loader sr-only lu"></span>
+            </button>
+
+        </div>
+        <div class="text-center mt-4">
+            <a class="link-unstyled" href="{% url 'password_reset_page' %}"
+               onclick="ga('send','event','Button','Click','Change Password')">{% trans 'Cambiar contraseña' %}</a>
+         </div>
+        <div class="text-center mt-4"><small>
+          <a id="delete_profile" data-toggle="modal" data-target="#deleteModal"
+             class="link-unstyled">{% trans 'Eliminar cuenta' %}</a></small>
+         </div>
+    </div>
+</form>
+{% endblock %}
+
+{%block extrascripts %}
+  {{block.super}}
+<script src="{% static 'js/sweetalert.min.js' %}"></script>
+<script src="{% static 'js/customer/profile.js' %}" id="profile-script"
+        data-url-form='{% url "customer:profile-update" %}'
+        data-url-delete-form='{% url "customer:profile-delete" %}'
+        data-site-root='{{site_root}}'
+        data-csrf-token='{{csrf_token}}'
+        data-question-error-title="{% trans 'Ocurrió un error'%}"
+        data-question-sent-title="{% trans '¡Listo, '%}"
+        data-question-sent-body="{% trans 'Tu perfil se actualizó' %}"></script>
+
+{%endblock%}
+

@@ -1,0 +1,3 @@
+{% load i18n %}
+
+{{creator.get_name}} {% trans "gracias por registrarte."%}

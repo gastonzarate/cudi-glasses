@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+
+{% load staticfiles %}
+{% load i18n %}
+
+{% block title %}
+{% trans "Mis diseños subidos" %} | {{ block.super }}
+{% endblock %}
+
+{% block upload_stl_active %}
+active
+{% endblock %}
+
+{% block upload_stl_active_mobile %}
+active
+{% endblock %}
+
+
+{% block bar_navigation_title %}{% trans "Mis diseños subidos" %}{%endblock%}
+{% block bar_navigation_list%}
+{%endblock%}
+
+
+{% block content_wrapper %}
+{%endblock%}

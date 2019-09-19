@@ -1,0 +1,39 @@
+{% extends "layout.html" %}
+{% load i18n %}
+{% load staticfiles %}
+
+{% block bar_navigation %}{%endblock%}
+
+
+{% block content_wrapper %}
+<script>
+    ga('ec:setAction','purchase',{
+        'step':4,
+        'id':{{order.number}},
+        'revenue':{{order.total}}
+    })
+</script>
+ <!-- Page Content-->
+    <div class="container pb-3 h-100  mt-5">
+      <div class="text-center">
+        <div class="card-body pt-2">
+          <p class="card-text"> <i class="fa fa-check-circle fa-4x" style="color:#4caf50;"></i></p>
+          <h3 class="card-title">{% trans "¡Tu pedido fue exitoso!" %}</h3>
+          <p class="card-text"><b>
+              {% trans "Orden " %} &nbsp;
+              <span class="text-medium">#{{order.number}}</span>
+              </b>
+          </p>
+          <p class="card-text">{% trans "En menos de 24hs el asociado confirmará tu orden y te avisaremos por email." %}</p>
+          <p class="card-text">{% trans "Nuestros asociados son verificados, para asegurarnos que tus impresiones tengan la mejor calidad." %}</p>
+          <p class="card-text">{% trans "Te mantendremos informado con el estado de tu pedido, también podés verlo en tu perfil." %}</p>
+          <div class="py-1">
+              <a class="btn btn-success btn-pill" href="{% url 'customer:order' order_number=order.number %}">
+                  {% trans 'Ver pedido' %}
+              </a>
+              <a class="btn btn-outline-secondary btn-pill" href="{% url 'catalogue:upload_design' %}">{% trans "Subir otro diseño" %}</a>
+          </div>
+        </div>
+      </div>
+    </div>
+{% endblock content_wrapper %}

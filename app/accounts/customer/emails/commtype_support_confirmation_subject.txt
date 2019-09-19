@@ -1,0 +1,3 @@
+{% load i18n %}
+
+{{name}}{% trans " recibimos tu solictud de soporte."%}

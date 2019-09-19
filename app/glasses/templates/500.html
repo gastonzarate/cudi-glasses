@@ -1,0 +1,15 @@
+{% extends "error.html" %}
+{% load i18n %}
+
+{% block title %}
+    {% trans 'Error del servidor' %} | {{ block.super }}
+{% endblock %}
+
+{% block error_heading %}
+    {% trans "Error del servidor" %}
+{% endblock %}
+
+{% block error_message %}
+    <p>{% trans "Algo salió" %}</p>
+    <p>{% trans "Lo solucionaremos pronto." %}</p>
+{% endblock %}

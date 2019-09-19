@@ -1,0 +1,6 @@
+{% load i18n %}
+
+{% block title %}{% endblock %}
+{% block tbody %}
+{% endblock %}
+{% block footer %}{% trans "Copyright © 2018 Cudi, Todos los derechos reservados."%}{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "customer/emails/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Confirmá tu correo" %}{% endblock %}
+{% block preview_text %}{% trans "Hola, necesitamos que confirmes tu correo para ser parte de Cudi!"%}{% endblock %}*[
+{% block subtitle %}{% trans "Confirmá tu email"%}{% endblock %}
+{% block tbody %}
+    {% trans "Hola, solo necesitamos confirmar que"%} {{user.get_email}} {%trans "es tu dirección de correo electrónico."%}<br>
+    {% trans "Solo debes hacer click en el siguiente enlace." %}
+    <br><br>
+    <a href="{{url}}">{% trans "Confirmar correo"%}</a>
+{% endblock %}
+

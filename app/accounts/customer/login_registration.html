@@ -1,0 +1,71 @@
+{% extends "layout.html" %}
+{% load i18n %}
+{% load staticfiles %}
+
+{% block title %}
+    {% trans 'Ingresá' %} | {{ block.super }}
+{% endblock %}
+
+{% block header %}
+{% endblock %}
+
+{% block bar_navigation_title %}
+
+    <a href="{%block url_go_back %}{% url 'index' %}{%endblock%}" class="btn btn-link-secondary pl-0 text-lg ">
+    <i class="fa fa-arrow-left"></i> </a>
+    <div class="d-inline text-center">
+      <span >{% block title_navbar %}{% trans "Inicia Sesión" %}{%endblock%}</span>
+    </div>
+{%endblock%}
+{% block bar_navigation_list_complete%}
+{%endblock%}
+
+{% block bar_navigation_margin %}{%endblock%}
+
+
+{% block extrastyles %}
+        <link rel="stylesheet" media="screen" href="{% static 'css/bootstrap-social.css' %}">
+{% endblock %}
+
+{% block content_wrapper %}
+<!-- Page Content-->
+    <div class="container b-none my-2">
+      <div class="row">
+        <div class="col-lg-4 offset-lg-4 col-md-6 offset-md-3 col-12">
+          {%block content_register %}
+          <form class="card border-0" method="post" id="login_form" action="{{ request.get_full_path }}">
+            {%csrf_token%}
+            <div class="card-body">
+              {% include 'partials/form_errors.html' with form=login_form %}
+              {% include 'customer/partials/social_buttons.html' %}
+
+              <div class="form-group input-group mt-4">
+                <input class="form-control" type="email" name="login-username" id="id_login-username"
+                       placeholder="{% trans 'Email' %}" value="{{login_form.username.value|default_if_none:''}}" required><span class="input-group-addon">
+                  <i class="icon-mail"></i></span>
+              </div>
+              <div class="form-group input-group">
+                <input class="form-control" type="password" name="login-password" id="id_login-password"
+                       placeholder="{% trans 'Contraseña'%}" required><span class="input-group-addon">
+                  <i class="icon-lock"></i></span>
+              </div>
+              <div class="d-flex flex-wrap justify-content-between padding-bottom-1x">
+                <small><a class="navi-link" href="{% url 'customer:register' %}">{% trans "Crear cuenta" %}</a></small>
+                <div class="custom-control custom-checkbox">
+                </div>
+                <small><a class="navi-link" href="{% url 'password_reset_page' %}">{% trans "No sé mi clave" %}</a></small>
+              </div>
+              <div class="text-center">
+                <button class="btn btn-success margin-bottom-none btn-pill" name="login_submit" type="submit">{% trans "Ingresar" %}</button>
+              </div>
+            </div>
+          </form>
+          {%endblock%}
+        </div>
+
+      </div>
+    </div>
+{% endblock%}
+
+{% block footer %}
+{% endblock%}

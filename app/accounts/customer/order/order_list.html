@@ -1,0 +1,43 @@
+{% extends "customer/baseaccountpage.html" %}
+{% load i18n %}
+{% load staticfiles %}
+
+
+{% block content_account %}
+
+   {% if orders %}
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead>
+            <tr>
+              <th>{% trans "Orden #" %}</th>
+              <th>{% trans "Fecha de compra" %}</th>
+              <th>{% trans "Estado" %}</th>
+              <th>{% trans "Total" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in orders %}
+            <tr>
+                  <td><a class="link-no-decoration" href="{% url 'customer:order' order_number=order.number %}">
+                      {{ order.number }}</a></td>
+                  <td>{{ order.get_date_placed }}</td>
+                  <td><span class="text-info">{{order.get_status}}</span></td>
+                  <td><span>${{order.total}}</span></td>
+            </tr>
+            {%endfor%}
+
+          </tbody>
+        </table>
+    </div>
+
+    {% include "partials/pagination.html" %}
+    {% else %}
+        <div class="text-center">
+            <p class="text-muted">{% trans "No has hecho ninguna compra." %}</p>
+            <p class="mb-1 pt-3">{% trans "Encuentra algo que te guste." %}</p>
+            <a href="{% url 'catalogue:index' %}" class="btn btn-success btn-pill">{% trans "Ir a la tienda" %}</a>
+        </div>
+    {% endif %}
+
+{% endblock %}

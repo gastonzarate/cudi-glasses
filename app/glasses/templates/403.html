@@ -1,0 +1,14 @@
+{% extends "error.html" %}
+{% load i18n %}
+
+{% block title %}
+    {% trans 'Permiso denegado' %} | {{ block.super }}
+{% endblock %}
+
+{% block error_heading %}
+    {% trans "Permiso denegado" %}
+{% endblock %}
+
+{% block error_message %}
+    <p>{% trans "Lo siento, no tienes acceso a esta página." %}</p>
+{% endblock %}

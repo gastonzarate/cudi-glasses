@@ -1,0 +1,34 @@
+[
+  {
+    "model": "printers.creator",
+    "fields": {
+      "name": "Cudi",
+      "logo": "https://s3-sa-east-1.amazonaws.com/cudistation/images/creators/logos/Principal+Texto+Negro+Transparente.png",
+      "score": 5,
+      "street_address": "Soto",
+      "number_address": 1650,
+      "state": "Córdoba",
+      "country": "AR,",
+      "time_availability": "L Ma Mi J V - 08:00hs a 17:00hs",
+      "latitude": "-31.427962",
+      "longitude": "-64.125481"
+    },
+    "pk": 1
+  },
+  {
+    "model": "printers.creator",
+    "fields": {
+      "name": "3D Sur",
+      "logo": "https://s3-sa-east-1.amazonaws.com/cudistation/images/creators/logos/logo_3dsur.webp",
+      "score": 5,
+      "street_address": "Pasaje España",
+      "number_address": 1374,
+      "state": "Córdoba",
+      "country": "AR,",
+      "time_availability": "L Ma Mi J V - 09:00hs a 13:00hs - 15:00hs a 19:00",
+      "latitude": "-31.431585",
+      "longitude": "-64.190016"
+    },
+    "pk": 2
+  }
+]

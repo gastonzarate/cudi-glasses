@@ -1,0 +1,49 @@
+{% load reviews_tags %}
+{% load product %}
+{% load thumbnail %}
+{% load i18n %}
+{% load staticfiles %}
+
+<div class="media mb-2 shadow-sm py-3 pl-1 rounded bg-white">
+    <a href="{{ product.get_absolute_url }}" class="link-unstyled ">
+        {% with image=product.primary_image %}
+            {% thumbnail image.original "x155" upscale=False as thumb %}
+                <img class="d-md-none d-flex rounded align-self-start mr-2 mt-1"
+                src="{{ thumb.url }}" alt="{{ product.get_title }} " width="110">
+                <img class="d-none d-md-block rounded align-self-start mr-2 mt-1"
+                src="{{ thumb.url }}" alt="{{ product.get_title }}" width="160">
+            {% endthumbnail %}
+        {% endwith %}
+    </a>
+    <div class="media-body">
+        <div class="btn-group float-right m-0">
+            <button class="btn btn-link-secondary desired" type="button" id="favorite-{{product.id}}">
+                {% is_favorite request product as favorite %}
+
+                <i class="fa-heart {% if favorite %} fas {%else%} far {%endif%}"></i>
+            </button>
+        </div>
+        <a href="{{product.get_absolute_url}}" class="link-unstyled">
+            <span class="mt-0 mb-1 text-lg"><b>{{ product.get_title }}</b></span>
+            <div class="d-block text-sm">
+                <div class="link-no-decoration">{% for category_child in product.get_categories.all %}{% for category in category_child.get_ancestors_and_self%}{%if forloop.parentloop.counter > 1 or forloop.counter > 1%}, {%endif%}<a href='{{category.get_absolute_url}}' class='link-no-decoration'>{{category.get_name}}</a>{%endfor%}{%endfor%}
+                </div>
+                {% if product.get_rating %}
+                    <div class="star-rating">
+                        <i class="fa-star {% if product.get_rating > 1 %} fas text-warning {%else%} far {%endif%}"></i>
+                        <i class="fa-star {% if product.get_rating > 2 %} fas text-warning {%else%} far {%endif%}"></i>
+                        <i class="fa-star {% if product.get_rating > 3 %} fas text-warning {%else%} far {%endif%}"></i>
+                        <i class="fa-star {% if product.get_rating > 4 %} fas text-warning {%else%} far {%endif%}"></i>
+                        <i class="fa-star {% if product.get_rating > 5 %} fas text-warning {%else%} far {%endif%}"></i>
+                    </div>
+                {%else%}
+                    <div class="text-muted text-xs">{% trans "Sin calificación" %}</div>
+                {%endif%}
+                {% if product.has_discount %}
+                <p class="text-right m-0  pr-1 text-muted text-xxs "><del>${{product.price_whitout_discount}}</del></p>
+                {%endif%}
+                <span class="float-right pr-3 text-lg" style="padding-top:15px; font-size:20px;">${{product.get_price}}</span>
+            </div>
+        </a>
+    </div>
+</div>

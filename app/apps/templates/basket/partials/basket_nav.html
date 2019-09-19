@@ -1,0 +1,12 @@
+{% load i18n %}
+{% load basket_tags %}
+
+
+<a href="{% url 'basket:summary' %}">
+    <div>
+        <span class="cart-icon">
+            <i class="icon-shopping-cart"></i>
+            <span class="count-label">{{ request.basket.num_lines }}</span>
+        </span>
+    </div>
+</a>

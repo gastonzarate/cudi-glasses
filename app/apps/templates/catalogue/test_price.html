@@ -1,0 +1,339 @@
+{% extends "layout.html" %}
+
+{% load staticfiles %}
+{% load i18n %}
+
+
+{% block extrastyles %}
+<link rel="stylesheet" media="screen" href="{% static 'css/color-picker.css' %}">
+<link rel="stylesheet" media="screen" href="{% static 'css/jquery-ui.css' %}">
+<link rel="stylesheet" media="screen" href="{% static 'css/jquery-ui-slider-pips.css' %}">
+{% endblock %}
+
+{% block upload_design %}
+active
+{% endblock %}
+
+{% block upload_design_mobile %}
+active
+{% endblock %}
+
+{% block title %}
+{%trans 'Subí tu diseño' %} | {{ block.super }}
+{% endblock %}
+
+{% block bar_navigation %}{%endblock%}
+
+{% block content_wrapper %}
+{%include 'partials/modal_quantity.html' %}
+
+<!-- Page Content-->
+<div class="container-fluid px-0" >
+	<!-- Poduct Gallery-->
+    <section class="row mx-0 product-uploaded">
+        <div class="col-12 px-0">
+            <div id="webgl" class="model3d position-relative">
+                <!-- Title -->
+                <div class="position-absolute text-center"
+                      style="top:8px; left:25px; ">
+                    <span class="text-product mt-md-4 ml-md-5 text-muted">
+                        {% trans 'Nombre de tu diseño' %}
+                    </span>
+                    <div class="progress-bar" role="progressbar"
+                         style="width: 0%; height: 2px;max-width:350px" aria-valuenow="0" aria-valuemin="0"
+                         aria-valuemax="100"></div>
+                    <div class="text-progress-bar sr-only"><p class="text-xxs">{% trans "Subiendo..." %}</p></div>
+                </div>
+                <!-- END Title -->
+
+                <!-- Axis -->
+ 
+                <!-- END Axis -->
+
+                <!-- Mobile buttons panel -->
+                <button class="d-md-none social-button shape-circle position-absolute
+                btn-outline-white text-white change-model" style="top:10px;right:15px">
+                    <i class="fa fa-upload "></i>
+                </button>
+                <!-- Mobile buttons panel -->
+                <!-- Desktop buttons panel -->
+                <button class="position-absolute btn-block w-25 btn-sm mt-4 max-width-button-panel
+                btn btn-outline-white text-white d-none d-md-block btn-pill change-model" style="top:8px;right:65px">
+                    <i class="fa fa-upload "></i> {% trans "Cambiar" %}
+                </button>
+                <!-- Desktop buttons panel -->
+
+
+                <!-- Size buttons -->
+                <button class="sr-only btn-minus-size shape-circle position-absolute d-md-none
+                 btn-size">
+                    <i class="fa fa-minus"></i>
+                </button>
+                <button class="sr-only btn-plus-size position-absolute btn-size d-md-none">
+                    <i class="fa fa-plus"></i>
+                </button>
+                <!-- END Size buttons -->
+
+                <!-- Size -->
+                <div class="row error-size-label sr-only position-absolute text-center "
+                    style="bottom:130px; left:0px; right:0px;z-index:2;">
+                    <div class="rounded mb-2 col-10 offset-1 col-md-6 offset-md-3  text-danger shadow transparent-dark-1">
+                        <b><span class="error-size-text"></span></b>
+                    </div>
+                </div>
+
+                <div class="position-absolute text-center size-label text-white sr-only"
+                      style="bottom:45px; left:0px; right:0px;z-index:2;">
+                    <div class="row h4 label-sizes">
+                        <span id="x" class="axis active col-4 col-md-2 offset-md-3 rounded-left-pill shadow transparent-dark-2">
+                            <div class="form-group mb-2">
+                                <label for="input-x" class="px-0">{% trans "Largo" %} </label>
+                                <input class="form-control form-control-pill form-control-sm input-size size-x"
+                                       type="number" id="input-x">
+                            </div>
+                        </span>
+                        <span id="y" class="axis col-4 col-md-2 transparent-dark-2 shadow">
+                            <div class="form-group mb-2">
+                                <label for="input-y" class="px-0">{% trans "Profundidad" %} </label>
+                                <input class="form-control form-control-pill form-control-sm input-size size-y"
+                                       type="number" id="input-y">
+                            </div>
+                        </span>
+                        <span id="z" class="axis col-4 col-md-2 transparent-dark-2 rounded-right-pill shadow">
+                            <div class="form-group mb-2">
+                                <label for="input-z" class="px-0">{% trans "Altura" %} </label>
+                                <input class="form-control form-control-pill form-control-sm size-z input-size"
+                                       type="number" id="input-z">
+                            </div>
+                        </span>
+                    </div>
+                </div>
+                <!-- END Size-->
+
+
+                <!-- Price -->
+                <div class="position-absolute text-center"
+                      style="bottom:10px; left:0px; right:0px;z-index:2;">
+                    <span class="bg-white text-price rounded-top p-2 border border-bottom-0 "
+                          data-toggle="modal" data-target="#quantityModal">
+                        <span class="quantity-selected">1</span> <i class="fa fa-chevron-down text-muted"></i>
+                    </span>
+
+                    <span class="bg-white text-price mr-2 rounded-top p-2 border border-bottom-0 " >
+                        <div class="loader sr-only loader-primary loader-lg mb-1 loader-price mx-3"></div>
+                        <span class="label-price ">
+						    <del class="text-muted text-xs sr-only price-without-discount">$</del>
+						&nbsp;   <b>$<span class="price"></span></b>
+                        </span>
+                    </span>
+                </div>
+                <!-- END Price -->
+            </div>
+        </div>
+    </section>
+    <!-- END Poduct Gallery-->
+
+    <!-- Product Info-->
+    
+    <section class="row mx-0 product-uploaded">
+        <div class="col-12 px-0">
+            <div class="row mx-0">
+                <div class="col-12 col-md-2 order-md-1 text-center pt-3 text-muted px-0">
+                    <small>
+                        {% trans "Tamaño:" %}
+                    </small>
+                </div>
+                <div class="col-12 col-md-2 order-md-5 text-center pt-3 px-0">
+                        <button class="btn btn-sm btn-outline-muted size py-0 my-1 text-xxs btn-pill">
+                            <i class="fa fa-minus text-sm"></i> /
+                            <i class="fa fa-plus text-sm"></i>
+                        </button>
+                        <button class="btn btn-sm btn-outline-muted d-none size-active py-0 my-1 text-xxs btn-pill" style="background-color:#323232; color: #ffffff;">
+                            <i class="fa fa-eye text-sm"></i> Volver
+                        </button>
+                </div>
+                <div class="col-12 col-md-2 order-md-2 text-center pt-3 px-0 text-muted">
+                    <small
+                    data-toggle="tooltip"
+                    data-placement="top"
+                    data-original-title="{% trans 'Podes crear tu producto con difentes plasticos, seleccionalos para saber más.'%}">
+                        <span class="d-md-none">{% trans "Material y color" %}</span>
+                        <span class="d-none d-md-inline-block">{% trans "Material" %}</span> <i class="fa fa-question-circle"></i> :
+                    </small>
+                    <br>
+                    <a class="link-no-decoration" data-toggle="modal" data-target="#materialModal">
+                            {% trans "¿Cuál elijo?" %}
+                    </a>
+                </div>
+                <div class="col-10 offset-1 offset-md-0 col-md-2 order-md-5 text-center px-0 pt-3">
+                    <select name="select_material" id="id_select_material" class="material form-control form-control-pill">
+                    {% for technology in printing_technologies %}
+                        <optgroup label="{{technology.get_name}}">
+                        {% for material in technology.get_materials %}
+                        <option value="{{material.id}}">{{material.get_name}}</option>
+                        {%endfor%}
+                        </optgroup>
+                    {%endfor%}
+                    </select>
+                </div>
+                <div class="col-12 col-md-3 order-md-3 ml-md-3 mr-md-2 col-lg-4 text-center pt-3 px-0 text-muted d-none d-md-block">
+                    <small>
+                        {% trans "Color:" %}
+                    </small>
+                </div>
+                <div class="px-0 col-12 text-center col-md-3 ml-md-3 mr-md-2 col-lg-4 order-md-6 pt-3 mb-1">
+                    <input id="color" class="color-picker cp-md">
+                </div>
+                <div class="col-12 px-0 col-md-4 order-md-4 col-lg-3 text-center pt-3 text-muted">
+                    <small>
+                        {% trans "Resistencia:" %}
+
+                    </small>
+                    <br>
+                    <a class="link-no-decoration advanced-settings">
+                            {% trans "Configuraciones avanzadas" %}
+                    </a>
+                    <a class="link-no-decoration assisted-settings sr-only">
+                            {% trans " Configuraciones asistidas" %}
+                    </a>
+                </div>
+                <div class="col-10 offset-1 offset-md-0 col-md-4 col-lg-3 order-md-7 pt-3 mb-1">
+                    <div id="range-slider">
+                        <div class="range">
+                            <input type="range"
+                               id="id_resistance" name="resistance" min="1" max="4" steps="1" value="1">
+                        </div>
+                        <ul class="range-labels">
+                          <li class="selected active" data-toggle="popover"
+                                data-placement="bottom"
+                                data-html="true"
+                                data-trigger="hover"
+                                data-content="<img class='rounded' width='100' height='100'
+                                src='{% static 'img/catalogue/infill_0.png' %}'> {% trans 'Relleno: 0%' %}">
+                        {%trans "Baja" %}</li>
+                          <li   data-placement="bottom" data-toggle="popover"
+                                data-html="true"
+                                data-trigger="hover"
+                                data-content="<img class='rounded' width='100' height='100'
+                                src='{% static 'img/catalogue/infill_15.png' %}'> {% trans 'Relleno: 15%' %}">
+                            {% trans "Óptima" %}</li>
+                          <li data-placement="bottom" data-toggle="popover"
+                                data-html="true"
+                                data-trigger="hover"
+                                data-content="<img class='rounded' width='100' height='100'
+                                src='{% static 'img/catalogue/infill_30.png' %}'> {% trans 'Relleno: 30%' %}">
+                            {% trans "Resistente" %}</li>
+                          <li data-placement="bottom" data-toggle="popover"
+                                data-html="true"
+                                data-trigger="hover"
+                                data-content="<img class='rounded' width='100' height='100'
+                                src='{% static 'img/catalogue/infill_100.png' %}'> {% trans 'Relleno: 100%' %}">
+                            {% trans "Máxima"%}</li>
+                        </ul>
+                    </div>
+                    <div id="range-input" class="sr-only">
+                        <div class="row mx-0">
+                            <div class="form-group col-6 px-0">
+                                <label for="id_infill_input">{%trans 'Relleno' %}</label>
+                                <div class="input-group">
+                                    <input class="form-control form-control-pill form-control-sm" type="number"
+                                    id="id_infill_input" value="0" min="0" max="100" step="1">
+                                    <span class="input-group-addon input-group-addon-right">%</span>
+                                </div>
+                            </div>
+                            <div class="form-group col-6 px-0">
+                                <label for="id_wall_thickness_input">{%trans 'Pared' %}</label>
+                                <div class="input-group">
+                                    <input class="form-control form-control-pill form-control-sm" type="number"
+                                    id="id_wall_thickness_input" value="0.9" min="0.3" max="1.8" step="0.3">
+                                    <span class="input-group-addon input-group-addon-right">mm</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <form action="" method="post" id="basket-form">
+        {% csrf_token %}
+            {% include 'partials/form_errors.html' with form=login_form %}
+            <input type="hidden" name="material" id="id_material">
+            <input type="hidden" name="color" id="id_color">
+            <input type="hidden" name="infill" id="id_infill">
+            <input type="hidden" name="volume_infill" id="id_volume_infill" >
+            <input type="hidden" name="wall_thickness" id="id_wall_thickness" >
+            <input type="hidden" name="volume_wall" id="id_volume_wall">
+            <input type="hidden" name="quantity" id="id_quantity" value="1">
+            <input type="hidden" name="size" id="id_size" value="100">
+            <input type="hidden" name="size_x" id="id_size_x" >
+            <input type="hidden" name="size_y" id="id_size_y" >
+            <input type="hidden" name="size_z" id="id_size_z" >
+            <input type="hidden" name="title" id="id_title">
+            <input type="hidden" name="url_model_file" id="id_url_model_file" {%if debug%} value="https://s3-sa-east-1.amazonaws.com/cudistation/models/box.stl"{%endif%}>
+        </form>
+        <hr class="mb-2">
+    </section>
+
+    <!--END Product Info-->
+    <!-- Product Details-->
+    <section class="bg-secondary py-3 mb-3 product-uploaded" id="details">
+        <div class="container">
+            <div class="row mx-0">
+                <div class="col-md-4 col-12 px-0">
+                    <h3 class="h4">{% trans "Especificaciones"%}</h3>
+                    <ul class="list-unstyled mb-4">
+                        <li><strong>{% trans "Largo (x):"%}</strong> <span class="size-x"></span>mm</li>
+                        <li><strong>{% trans "Profundidad (y):"%}</strong> <span class="size-y"></span>mm</li>
+                        <li><strong>{% trans "Altura (z):"%}</strong> <span class="size-z"></span>mm</li>
+                            <li><strong>{% trans "Peso:"%}</strong> <span class="weight"></span>g</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!--END Product Details-->
+</div>
+{% endblock %}
+
+
+{% block scripts %}
+{{block.super}}
+{% endblock %}
+
+{% block extrascripts %}
+{{ block.super }}
+{% if not debug %}
+<script src="{% static 's3direct/dist/index.js'%}" defer></script>
+{%endif%}
+<script src="{% static 'js/color-picker.js'%}" defer></script>
+<script src="{% static 'three/three.js'%}" defer></script>
+<script src="{% static 'three/renderers/WebGL.js'%}" defer></script>
+<script src="{% static 'three/loaders/ObjectLoader.js'%}" defer></script>
+<script src="{% static 'three/loaders/STLLoader.js'%}" defer></script>
+<script src="{% static 'three/loaders/MTLLoader.js'%}" defer></script>
+<script src="{% static 'three/modifiers/SimplifyModifier.js'%}" defer></script>
+{% if user.is_staff %}<script src="{% static 'three/stats.min.js'%}" defer></script>{%endif%}
+<script src="{% static 'three/controls/OrbitControls.js'%}" defer></script>
+
+<script src="{% static 'js/catalogue/calculate_price.js'%}" id="calculate-price-script"
+        defer></script>
+<script id="test-price-script" src="{% static 'js/catalogue/test_price.js'%}"
+        data-url-price-model="{% url 'catalogue:price_model' %}"
+        data-error-no-color="{% trans 'Debes seleccionar un color.' %}"
+        data-error-no-file="{% trans 'Todavía se esta subiendo tu diseño.' %}"
+        data-error-loading-model-text="{% trans 'Ocurrió un error al cargar el modelo' %}"
+        data-error-extension-model-text="{% trans 'El tipo de archivo debe ser STL u OBJ' %}"
+        data-shows-stats="{{user.is_staff}}"
+        data-csrf-token="{{csrf_token}}"
+        data-url-colors="{% url 'colors_of_material' %}"
+        data-error-min-size="{% trans 'El tamaño mínimo para este material es ' %}"
+        data-error-max-size="{% trans 'El tamaño máximo para este material es ' %}"
+        data-error-quantity-less-zero="{% trans 'La cantidad no puede ser menor a 0.' %}"
+        data-error-quantity-more-999999="{% trans 'La cantidad no puede ser mayor a 999999.' %}"
+        data-error-delete-line="{% trans 'Ocurrió un error, intentelo nuevamente.' %}"
+		data-rotation-x="-90"
+        data-rotation-y="0"
+        data-rotation-z="0"
+        defer></script>
+
+{% endblock %}

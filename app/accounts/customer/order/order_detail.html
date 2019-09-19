@@ -1,0 +1,102 @@
+{% extends "customer/baseaccountpage.html" %}
+{% load currency_filters %}
+{% load display_tags %}
+{% load i18n %}
+{% load thumbnail %}
+
+{% block content_account%}
+    <a href="{% url 'customer:order-list' %}" class="link-unstyled"><i class="fa fa-arrow-left text-lg py-3"></i></a>
+<div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>{% trans "Producto" %}</th>
+          <th>{% trans "Cantidad" %}</th>
+          <th>{% trans "Precio" %}</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for line in order.lines.all %}
+            {% with product=line.product %}
+            <tr>
+                  <td>
+                  {% with image=product.primary_image %}
+                        {% thumbnail image.original "100x100" upscale=False as thumb %}
+                        <a href="{{ line.get_product.get_absolute_url }}">
+                            <img class="d-flex rounded align-self-start mr-2 mt-1"
+                                 src="{{ thumb.url }}" alt="{{ product.get_title }} " width="90" >
+                        </a>
+                        {% endthumbnail %}
+                    {% endwith %}
+                      <a class="link-no-decoration" href="{{ product.get_absolute_url }}">
+                      {{ line.description }}</a>
+                  </td>
+                  <td>{{ line.quantity }}</td>
+                  <td>{{ line.line_price_before_discounts_incl_tax|currency:order.currency }}</td>
+                  <td>
+                  {% if product %}
+                        <form id="line_form_{{ line.id }}" action="{% url 'customer:order-line' order_number=order.number line_id=line.id %}" method="POST"
+                              onsubmit="ga('send','event','Form','Send','Buy Again Product')">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="reorder" />
+                            <button id="reorder_line_{{ line.id }}" class="btn btn-success btn-pill btn-sm" type="submit">{% trans 'Pedir de nuevo' %}</button>
+                        </form>
+                    {% else %}
+                        {% trans 'No esta disponible' %}
+                    {% endif %}
+                  </td>
+            </tr>
+            {% endwith %}
+        {% endfor %}
+
+        {% with discounts=order.basket_discounts %}
+            {% if discounts %}
+                {% for discount in discounts %}
+                <tr>
+                    <td colspan="3">
+                        <span class="label label-success">{% trans "Descuento" %}</span>
+                        {{ discount.offer_name }}
+                    </td>
+                    <td colspan="1">- {{ discount.amount|currency:order.currency }}</td>
+                </tr>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        {% if order.shipping_incl_tax %}
+            <tr>
+                <th colspan="3">{% trans "Total carrito" %}</th>
+                <td colspan="1">{{ order.basket_total_incl_tax|currency:order.currency }}</td>
+            </tr>
+        {% endif %}
+        {% block shipping_totals %}
+            {% if order.shipping_incl_tax %}
+            <tr>
+                <th colspan="3">{% trans "Envio" %}</th>
+                <td colspan="1">{{ order.shipping_incl_tax|currency:order.currency }}</td>
+            </tr>
+            {%endif%}
+        {% endblock %}
+
+        {% block order_total %}
+            <tr>
+                <th colspan="3"><b>{% trans 'Total' %}</b></th>
+                <td colspan="1"><b>{{ order.total_incl_tax|currency:order.currency }}</b></td>
+            </tr>
+        {% endblock order_total %}
+      </tbody>
+    </table>
+</div>
+
+
+<form id="order_form_{{ order.id }}" action="{% url 'customer:order' order_number=order.number %}" method="post"
+    onsubmit="ga('send','event','Form','Send','Buy Again Full Order')">
+    {% csrf_token %}
+    <input type="hidden" name="order_id" value="{{ order.id }}" />
+    <input type="hidden" name="action" value="reorder" />
+    <button type="submit" class="float-right btn btn-outline-success btn-pill btn-sm" data-loading-text="">{% trans 'Pedir todos de nuevo' %}</button>
+</form>
+
+<hr>
+
+{% endblock content_account %}

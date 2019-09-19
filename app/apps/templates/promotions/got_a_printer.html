@@ -1,0 +1,307 @@
+{% extends 'layout.html' %}
+{% load staticfiles %}
+{% load i18n %}
+
+{% block extrastyles %}
+    <link href="{% static 'css/sweetalert.css' %}" rel="stylesheet">
+{% endblock %}
+
+
+{% block got_a_printer_active %}
+active
+{% endblock %}
+
+{% block got_a_printer_active_mobile %}
+active
+{% endblock %}
+
+{% block bar_navigation%}
+{%endblock%}
+
+
+
+{%block content_wrapper %}
+<!-- Modal Rules-->
+<div class="modal fade modal-fullscreen" id="rulesModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header ">
+        <h4 class="modal-title">{% trans "Guía de admisión" %}</h4>
+        <button class="close" type="button" data-dismiss="modal" aria-label="{% trans 'Cerrar' %}">
+            <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body" id="rules">
+        <p>{% trans "Estos son algunos de los requisitos que buscamos en nuestros asociados." %}</p>
+        <div class="card">
+          <div class="card-header" role="tab">
+              <a href="#collapseProcess" class="link-unstyled"
+                   data-toggle="collapse">
+                <h6>
+                  {%trans "Proceso de selección" %}
+                </h6>
+              </a>
+          </div>
+          <div class="collapse" id="collapseProcess" data-parent="#rules" role="tabpanel">
+            <div class="card-body">
+              {%blocktrans%}
+              <dl>
+                      <dt><b>1.</b></dt>
+                      <dd>Completar el formulario.</dd>
+                      <dt><b>2.</b></dt>
+                      <dd>Se verifica que exista demanda suficiente en la zona.</dd>
+                      <dt><b>3.</b></dt>
+                      <dd>Se realizan entrevistas online para verificar que se cumplan los requisitos.</dd>
+                      <dt><b>4.</b></dt>
+                      <dd>Si cumple los requisitos, se procede a la creación del usuario para poder recibir pedidos.</dd>
+               </dl>
+              {%endblocktrans%}
+              <p>
+              </p>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" role="tab">
+              <a href="#collapseQuality" class="link-unstyled"
+                   data-toggle="collapse">
+                <h6>
+                  {%trans "Calidad" %}
+                </h6>
+              </a>
+          </div>
+          <div class="collapse" id="collapseQuality" data-parent="#rules" role="tabpanel">
+            <div class="card-body">
+              {%blocktrans%}
+                <p>Buscamos asociados que estén comprometidos con brindar piezas de la mejor calidad, en Cudi se pueden
+                  imprimir en diferentes materiales por eso nos enfocamos en asociados experimentados que sepan las configuraciones
+                  y componentes que brindaran la mejor definición, resistencia y consistencia a las piezas.
+                </p>
+              {%endblocktrans%}
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" role="tab">
+              <a href="#collapseSupport" class="link-unstyled"
+                   data-toggle="collapse">
+                <h6>
+                  {%trans "Atencion al cliente" %}
+                </h6>
+              </a>
+          </div>
+          <div class="collapse" id="collapseSupport" data-parent="#rules" role="tabpanel">
+            <div class="card-body">
+            {%blocktrans%}
+            <p>Una atención al cliente personalizada es fundamental para que los usuarios vuelvan a elegir a
+              nuestros asociados, es necesario garantizar seguridad y estar a disposición para resolver sus problemas.
+              Un factor de decisión sobre los asociados es la calidad de atención.
+            </p>
+            {%endblocktrans%}
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header" role="tab">
+              <a href="#collapseKnowledge" class="link-unstyled"
+                   data-toggle="collapse">
+                <h6>
+                  {%trans "Conocimientos" %}
+                </h6>
+              </a>
+          </div>
+          <div class="collapse" id="collapseKnowledge" data-parent="#rules" role="tabpanel">
+            <div class="card-body">
+            {%blocktrans%}
+                Buscamos que los asociados sean personas muy curiosas y orientadas al aprendizaje.
+                En los conocimientos técnicos necesarios entran, reparar archivos de modelos 3D, dominar
+                la impresión en distintos materiales, preparar G-Code óptimos(manejo de soporte, capas, rotación
+                velocidades, temperaturas, etc), reconocer si un modelo es factible de imprimir, y valoramos
+                además otros conocimientos.
+            {%endblocktrans%}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ENDModal Rules-->
+
+
+<!-- Page Content-->
+    <div class="container-fluid px-0">
+
+      <div class="row mx-0 text-white" style="background-image:url({% static 'img/promotions/background_creator.jpg' %});background-size: cover;">
+        <div class="col-md-12 text-center px-0">
+            <h2 class="pt-4 text-white"><b>{%trans "¿Como asociarse?"%}</b></h2>
+        </div>
+        <!-- Content-->
+        <div class="col-12 col-md-6 offset-md-3 text-center px-0">
+          {%blocktrans %}
+          <p>En Cudi amamos la impresión 3D, y sabemos de qué se trata cuando hablamos del mundo maker.
+            Conocemos las dificultades y por eso sabemos que tu <b>tiempo</b> y tus <b>
+              conocimientos</b> valen.</p>
+          <p>¿Te gustaría <b>aumentar tus ventas</b> fácilmente?</p>
+
+          <p ><a href="#id_name" class="link-unstyled"><b>Dejanos tus datos.</b></a> Verificaremos tu información y si hay demanda en tu
+          zona; te avisaremos cuando puedas registrarte y comenzar a introducir la impresión 3D en la vida de las personas junto a nosotros.</p>
+          <p>Para ser aceptado te recomendamos que leas la guia que hemos creado para aumentar tus posibilidades de
+            ingresar. <a href="#" class="link-unstyled" data-toggle="modal" data-target="#rulesModal" onclick="ga('send','event','Button','Click','Guide Creator')"><b>Ver guía.</b></a></p>
+          {% endblocktrans %}
+          <div class="row mb-3 mx-0">
+            <div class="col-md-3 col-6 text-center mt-3 px-0">
+              <i class="fa fa-2x d-md-none pb-2 fa-dollar-sign text-secondary"></i>
+              <i class="fa fa-3x d-none d-md-block pb-2 fa-dollar-sign text-secondary"></i>
+              <br>
+              {% trans "Aumentá tus ventas" %}
+            </div>
+            <div class="col-md-3 col-6 text-center mt-3 px-0">
+              <i class="far fa-2x d-md-none pb-2 fa-clock text-secondary"></i>
+              <i class="far fa-3x d-none d-md-block pb-2 fa-clock text-secondary"></i>
+              <br>
+              {% trans "Cotización automática" %}
+            </div>
+            <div class="col-md-3 col-6 text-center mt-3 px-0">
+              <i class="far fa-2x d-md-none pb-2 fa-chart-bar text-secondary"></i>
+              <i class="far fa-3x d-none d-md-block pb-2 fa-chart-bar text-secondary"></i>
+              <br>
+              {% trans "Estadisticas" %}
+            </div>
+            <div class="col-md-3 col-6 text-center mt-3 px-0">
+              <i class="fa fa-2x d-md-none pb-2 fa-lock text-secondary"></i>
+              <i class="fa fa-3x d-none d-md-block pb-2 fa-lock text-secondary"></i>
+              <br>
+              {% trans "Tu ingreso protegido" %}
+            </div>
+          </div>
+        </div>
+        <div class="col-10 offset-1 col-md-4 offset-md-4 text-center pt-3 pb-4 px-0">
+          <div class="text-center">
+            <a href="#title" class="btn btn-success btn-lg btn-pill" onclick="ga('send','event','Button','Click','Want to join Ceator')">¡QUIERO SER PARTE!</a>
+          </div>
+        </div>
+      </div>
+      <div class="row mx-0">
+        <div class="col-md-12 text-center">
+              <h4 class="padding-top-2x padding-bottom-1x" id="title">{% trans '¡Quiero ser parte!' %}</h4>
+        </div>
+      </div>
+       <!-- Form-->
+      <form class="row mx-0" method="post" id="form">
+        {% csrf_token %}
+        <div class="col-md-4 offset-md-4 col-10 offset-1 px-0">
+          <div class="form-group">
+            <label for="id_name">{% trans "Nombre" %}</label>
+            <input class="form-control form-control-pill" type="text" id="id_name" name="name" required>
+          </div>
+        </div>
+        <div class="col-md-4 offset-md-4 col-10 offset-1 px-0">
+          <div class="form-group">
+            <label for="id_email">{% trans "Email" %}</label>
+            <input class="form-control form-control-pill" type="email" id="id_email" name="email" required>
+          </div>
+        </div>
+          <div class="col-md-4 offset-md-4 col-10 offset-1 px-0">
+          <div class="form-group">
+            <label for="id_country">{% trans "Pais" %}</label>
+            <select type="number" class="form-control form-control-pill"  id="id_country" name="country" required>
+              {% for x,y in form.fields.country.choices %}
+                <option value="{{ x }}"{% if form.fields.country.value == x %} selected{% endif %}>{{ y }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="col-md-4 offset-md-4 col-10 offset-1 px-0">
+          <div class="form-group">
+            <label for="id_name">{% trans "Provincia" %}</label>
+            <input class="form-control form-control-pill" type="text" id="id_state" name="state" required>
+          </div>
+        </div>
+        <div class="col-md-4 offset-md-4 col-10 offset-1 px-0">
+          <div class="form-group">
+            <label for="id_name">{% trans "Dirección" %}</label>
+            <input class="form-control form-control-pill" type="text" id="id_address" name="address" required>
+          </div>
+        </div>
+        <div class="col-md-4 offset-md-4 col-10 offset-1 px-0">
+          <div class="form-group">
+            <ul class="nav nav-pills mb-2" id="printers-list">
+            </ul>
+            <label for="id_printer">
+              {% trans "Impresora" %}
+             </label>
+            <input type="text" class="form-control form-control-pill" id="id_printer" name="printer" placeholder="Prusa I3 MK3" >
+          </div>
+        </div>
+         <div class="col-md-4 offset-md-4 col-10 offset-1 px-0">
+          <div class="form-group">
+            <label for="id_type">
+              {% trans "Tipo de impresora" %}
+             </label>
+            <select class="form-control form-control-pill" id="id_type" name="printer" placeholder="FDM" >
+            <option value="100">---------</option>
+            {% for pt in printing_technologies %}
+            <option value="{{pt.0}}">{{pt.1}}</option>
+            {%endfor%}
+          </select>
+          </div>
+        </div>
+        <div class="col-md-4 offset-md-4 col-10 offset-1 px-0">
+          <div class="form-group">
+            <label for="id_printers_quantity">{% trans "Cantidad de este modelo" %}</label>
+            <input type="number" min="1" step="1" class="form-control form-control-pill"
+                   id="id_printers_quantity" name="printers_quantity" placeholder="1" >
+          </div>
+        </div><div class="col-md-4 offset-md-4 col-10 offset-1 px-0">
+          <div class="form-group">
+            <label for="id_max_bed_size_x">{% trans "Tamaño X en mm" %}
+            </label>
+            <input type="number" min="1" step="1" class="form-control form-control-pill"  id="id_max_bed_size_x" name="max_bed_size_x" placeholder="200" >
+          </div>
+        </div>
+        <div class="col-md-4 offset-md-4 col-10 offset-1 px-0">
+          <div class="form-group">
+            <label for="id_max_bed_size_y">{% trans "Tamaño Y en mm" %}</label>
+            <input type="number" min="1" step="1" class="form-control form-control-pill"  id="id_max_bed_size_y" name="max_bed_size_y" placeholder="200" >
+          </div>
+        </div>
+        <div class="col-md-4 offset-md-4 col-10 offset-1 px-0">
+          <div class="form-group">
+            <label for="id_max_bed_size_z">{% trans "Tamaño Z en mm" %}</label>
+            <input type="number" min="1" step="1" class="form-control form-control-pill"  id="id_max_bed_size_z"
+                    name="max_bed_size_z" placeholder="190" >
+          </div>
+          <a class="btn btn-outline-primary btn-sm btn-pill float-right" id="btn-new-printer">
+            <i class="fa fa-plus"></i>  {% trans "AGREGAR OTRA" %}
+            &nbsp;
+            <div class="loader d-inline-block align-text-bottom sr-only"></div>
+          </a>
+
+        </div>
+      
+          
+        <input id="printers" type="hidden" required>
+         <div class="col-md-4 offset-md-4 text-center px-0 col-10 offset-1">
+          <button class="btn btn-success btn-pill btn-lg btn-block " id="btn-form" type="submit">
+            {% trans "ENVIAR MI SOLICITUD" %}
+            &nbsp;
+            <div class="loader d-inline-block align-text-bottom sr-only"></div>
+          </button>
+        </div>
+      </form>
+          <!-- Printer Form-->
+
+      </div>
+{%endblock%}
+
+{% block extrascripts %}
+  <script src="{% static 'js/sweetalert.min.js' %}"></script>
+  <script src="{% static 'js/promotions/got_a_printer.js' %}" id="creator-script"
+        data-url-form='{% url "new_creator_pre_registration" %}'
+        data-csrf-token='{{csrf_token}}'
+        data-question-error-title="{% trans 'Ocurrió un error'%}"
+        data-printer-complete-error="{% trans 'Debes completar los datos de tu impresora'%}"
+        data-question-sent-title="{% trans 'Recibimos tu solicitud'%}"
+        data-question-sent-body="{% trans 'Te escribiremos a tu email muy pronto.' %}"></script>
+{%endblock%}

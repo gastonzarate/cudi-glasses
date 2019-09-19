@@ -1,0 +1,76 @@
+{% extends "layout.html" %}
+
+{% load basket_tags %}
+{% load staticfiles %}
+{% load category_tags %}
+{% load product_tags %}
+{% load i18n %}
+{% load product_tags %}
+
+{% block title %}
+{% trans "Categorias" %} | {{ block.super }}
+{% endblock %}
+
+{% block store_active %}
+active
+{% endblock %}
+
+{% block store_active_mobile %}
+active
+{% endblock %}
+
+{% block bar_navigation_title %}
+    <a href="{% url 'index' %}" class="btn btn-link-secondary pl-0 my-0 text-xs ">
+    <i class="fa fa-arrow-left"></i> </a>
+
+    {% trans "Categorias" %}
+{%endblock%}
+{% block bar_navigation_list_complete%} {%endblock%}
+{% block bar_navigation_margin %}{%endblock%}
+
+{% block content_wrapper %}
+<!-- Page Content-->
+    <div class="container-fluid px-0">
+        <div class="row mx-0">
+            <!-- Categories-->
+            <div class="col-12 px-0">
+                {% category_tree depth=1 as categories %}
+                {% if categories %}
+                <!-- Categories -->
+                <section id="categories-section">
+                    {% for category_tree in categories %}
+                    {%with category=category_tree.0%}
+                        {% include 'catalogue/partials/category_list.html' %}
+                    {%endwith%}
+                    {%endfor%}
+                </section>
+                {% include 'partials/product_card.html'%}
+                <!-- END Categories-->
+                {%endif%}
+            </div>
+      </div>
+    </div>
+{% endblock %}
+
+{%block extrascripts %}
+<script src="{% static 'js/catalogue/categories.js' %}" id="categories-script"
+        data-url-form='{% url "catalogue:get_products_of_categories" %}'
+        data-csrf-token='{{csrf_token}}'
+        data-show-categories-product="false"
+        data-url-login = "{% url 'customer:login' %}?next={% url 'index' %}"
+        data-error-delete-line="{% trans 'Ocurrió un error, intentelo nuevamente.' %}"
+        {% category_tree depth=1 as categories %}
+        data-id-categories="[
+        {% for category_tree in categories %}
+        {%with category=category_tree.0%}
+            {% if not forloop.first %},{%endif%}
+                {{category.id}}
+        {%endwith%}
+        {%endfor%}]"></script>
+<script src="{% static 'js/wishlists/wishlist_add.js'%}" id="wishlist-script"
+        data-csrf-token='{{csrf_token}}'
+        data-error-delete-line="{% trans 'Ocurrió un error, intentelo nuevamente.' %}"
+        data-url-favorite="{% url 'customer:wishlists-add-product' %}"></script>
+
+{%endblock%}
+

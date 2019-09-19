@@ -1,0 +1,51 @@
+{% load i18n %}
+
+<!--Modal Quantity-->
+<div class="modal fade modal-fullscreen" id="quantityModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-sm" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">{% trans "Cantidad" %}</h4>
+        <button class="close" type="button" data-dismiss="modal" aria-label="{% trans 'Cerrar' %}">
+            <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+         <nav class="list-group text-center">
+             <a class="list-group-item quantity active" id="1-unit"
+                href="#">1 {% trans "unidad" %}</a>
+             <a class="list-group-item quantity" id="2-unit"
+                href="#">2 {% trans "unidades" %}</a>
+             <a class="list-group-item quantity" id="3-unit"
+                href="#">3 {% trans "unidades" %}</a>
+             <a class="list-group-item quantity" id="4-unit"
+                href="#">4 {% trans "unidades" %}</a>
+             <a class="list-group-item quantity" id="5-unit"
+                href="#">5 {% trans "unidades" %}</a>
+             <a class="list-group-item quantity" id="6-unit"
+                href="#">6 {% trans "unidades" %}</a>
+             <a class="list-group-item py-0" id="btn-add-units" href="#" data-toggle="modal" data-target="#quantitySelectModal" >
+                 <button class="btn btn-link-primary m-0 p-0 ">{% trans "Mas de 6 unidades" %}</button>
+             </a>
+         </nav>
+      </div>
+    </div>
+  </div>
+</div>
+<!--Modal Select Quantity-->
+<div class="modal fade modal-fullscreen" id="quantitySelectModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-sm" role="document">
+    <div class="modal-content">
+      <div class="modal-header ">
+        <h4 class="modal-title">{% trans "Cantidad" %}</h4>
+        <button class="close" type="button" data-dismiss="modal" aria-label="{% trans 'Cerrar' %}">
+            <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+          <input type="number" class="form-control bg-white" id="input-new-quantity" placeholder="{% trans 'Ingrese la cantidad' %}">
+          <button class="btn btn-outline-primary btn-block" id="btn-new-quantity">{% trans "Continuar" %}</button>
+      </div>
+    </div>
+  </div>
+</div>

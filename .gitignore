@@ -1,0 +1,11 @@
+web/.idea/
+/db/pgdata/
+~*
+*~
+*.pyc
+*.env
+web/staticfiles/
+.project
+web/static/media/
+.idea
+web/configurations/settings/__pycache__/

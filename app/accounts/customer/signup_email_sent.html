@@ -1,0 +1,25 @@
+{% extends "customer/login_registration.html" %}
+{% load i18n %}
+
+{% block title %}
+    {% trans 'Verifica tú correo' %}
+{% endblock %}
+
+
+{%block url_go_back %}{% url 'customer:login' %}{%endblock%}
+{% block title_navbar %}{% trans "Nueva cuenta" %}{%endblock%}
+
+
+{%block content_register %}
+    <div class="card border-0">
+        <div class="card-body">
+            <div class="text-center">
+                <h6 class="margin-bottom-1x">{% trans "Te enviamos un correo"%}</h6>
+              </div>
+            <div class="text-center">
+                <p>{% trans "Dentro de tu correo "%}{{email}}{%trans " encontraras un link para verificar tu email e iniciar sesión." %}</p>
+                <a href="{% url 'customer:summary' %}"><button class="btn btn-success btn-pill">{% trans "Iniciar Sesión" %}</button></a>
+            </div>
+        </div>
+    </div>
+{% endblock%}

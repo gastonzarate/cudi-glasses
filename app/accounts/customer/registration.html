@@ -1,0 +1,46 @@
+{% extends "customer/login_registration.html" %}
+{% load i18n %}
+{% load staticfiles %}
+
+{% block title %}
+    {% trans 'Registrate' %}
+{% endblock %}
+
+{%block url_go_back %}{% if cancel_url%}{{cancel_url}}{%else%}{% url 'customer:login' %}{%endif%}{%endblock%}
+{% block title_navbar %}{% trans "Registrate" %}{%endblock%}
+
+{%block content_register %}
+<form class="card border-0" method="post" id="register_form" action="{{ request.get_full_path }}">
+  {%csrf_token%}
+   <div class="card-body">
+      {% include 'partials/form_errors.html' %}
+      {% include 'customer/partials/social_buttons.html' %}
+      <div class="text-center text-muted pb-2">
+          <small class="text-xs">Si preferis con tus datos</small>
+      </div>
+      <div class="form-group">
+        <label for="reg-fn">{% trans "Nombre" %}</label>
+        <input class="form-control" name="first_name" id="id_first_name" type="text" id="reg-fn" required
+               value="{{form.first_name.value}}">
+      </div>
+      <div class="form-group">
+        <label for="reg-ln">{% trans "Apellido" %}</label>
+        <input class="form-control" name="last_name" id="id_last_name" type="text" id="reg-ln" required
+        value="{{form.last_name.value}}">
+      </div>
+      <div class="form-group">
+        <label for="reg-email">{% trans "Email" %}</label>
+        <input class="form-control" name="email" id="id_email" type="email" id="reg-email" required
+        value="{{form.email.value}}">
+      </div>
+      <div class="form-group">
+        <label for="reg-password">{% trans "Contraseña" %}</label>
+        <input class="form-control" type="password" name="password" id="id_password" id="reg-password" required>
+      </div>
+      {{registration_form.redirect_url}}
+    <div class="text-center">
+        <button class="btn btn-success btn-pill" type="submit">{% trans "Registrarme" %}</button>
+    </div>
+   </div>
+</form>
+{% endblock%}

@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% load staticfiles %}
+
+
+{% block styles %}
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.3.1/css/all.css"
+      integrity="sha384-mzrmE5qonljUremFsqc01SB46JvROS7bZs3IO2EmfFsd15uHvIt+Y8vEf7N7fWAU" crossorigin="anonymous">
+    <!-- Vendor Styles including: Bootstrap, Font Icons, Plugins, etc.-->
+    <link rel="stylesheet" media="screen" href="{% static 'css/vendor.min.css' %}">
+    <!-- Main Template Styles-->
+    <link id="mainStyles" rel="stylesheet" media="screen" href="{% static 'css/styles.css' %}">
+    <!-- Modernizr-->
+    <script src="{% static 'js/modernizr.min.js' %}"></script>
+{% endblock %}
+
+{% block layout %}
+{# Site logo/title, mini-basket, browse dropdown and searchbox #}
+{%block header %}
+<header class="site-header navbar-sticky " style="background-color:#161616">
+    <div class="topbar d-flex justify-content-between container">
+            {# Top-horizontal bar with account, notifictions, dashboard links #}
+            <!-- Logo-->
+            <div class="site-branding d-flex"><a class="site-logo align-self-center" href="{% url 'index'%}">
+                <img src="{% static 'img/logo/logo_black.png' %}" class="img-logo" alt="Cudi"></a>
+            </div>
+            <!-- Toolbar-->
+
+            <div class="toolbar d-flex">
+
+                  {% if user.is_authenticated %}
+                        <div class="toolbar-item hidden-on-mobile"><a href="">
+                            <div>{{user.get_first_name}}&nbsp;&nbsp;<i class="fas fa-user-circle desktop-icon"></i></div></a>
+                            <div class="toolbar-dropdown text-center px-3">
+                                <a  class="user-panel" href="">
+                                    <p class="text-xs mb-3 pt-2">Mi cuenta</p></a>
+                                <hr>
+                                <a  class="user-panel" id="logout_link" href="">
+                                    <p class="text-xs mb-3 pt-2 text-muted "><i class="icon-signout"></i> Salir</p></a>
+                            </div>
+                        </div>
+                    {% else %}
+                    <div class="toolbar-item hidden-on-mobile"><a id="login_link" href="">
+                        <div>
+                            <i class="icon-user"></i>
+                            <span class="text-label">Ingresá</span>
+                        </div>
+                    </a>
+                        <div class="toolbar-dropdown text-center px-3">
+                          <p class="text-xs mb-3 pt-2">¿Querés ver tus compras?</p><a class="btn btn-primary btn-sm btn-block" href="">Ingresá</a>
+                          <p class="text-xs text-muted mb-2">¿Nuevo/a por acá?&nbsp;<a href="">Regístrate</a></p>
+                        </div>
+                    </div>
+                  {% endif %}
+                  <div class="toolbar-item visible-on-mobile mobile-menu-toggle">
+                      <a href="#">
+                        <div>
+                            <i class="icon-menu"></i>
+                        </div>
+                      </a>
+                  </div>
+            </div>
+            <!-- Mobile Menu-->
+            <div class="mobile-menu">
+                <!-- Toolbar-->
+                <div class="toolbar">
+                    {% if not user.is_authenticated %}
+                    <div class="row my-3 mx-0">
+                        <div class="col-3 offset-1 text-center">
+                            <i class="fa fa-user fa-4x"></i>
+                        </div>
+                        <div class="col-6 text-center">
+                            <a class="btn btn-success btn-pill btn-sm" href="">
+                                <span>Ingresar</span>
+                            </a>
+                            <p>
+                                <small>¿Nuevo/a por acá?<a href="">
+                                    Regístrate</a></small>
+                            </p>
+                        </div>
+                    </div>
+                    {%else%}
+                    <div class="row my-3 mx-0">
+                        <div class="col-3 offset-1 text-center">
+                            <i class="fa fa-user-circle fa-4x"></i>
+                        </div>
+                        <div class="col-6 text-center">
+                            <h6>Hola, {{user.first_name}}!</h6>
+                            <a class="btn btn-outline-secondary btn-sm" href="customer:summary"><span>Mi cuenta</span></a>
+                        </div>
+                    </div>
+                    {%endif%}
+                </div>
+
+                <!-- Slideable (Mobile) Menu-->
+                <nav class="slideable-menu">
+                        <li class="{%block home_active_mobile %}{%endblock%}"><a href="{% url 'index'%}"><i
+                                class="menu-icon-movil fas fa-home"></i> Inicio</a></li>
+
+                        <li class="{%block upload_design_mobile %}{%endblock%}"><a
+                                href=""><i class="menu-icon-movil fa fa-upload"></i>
+                            Crear lentes</a></li>
+                        <li class="{%block support_active_mobile %}{%endblock%}"><a
+                                href="support"><i class="menu-icon-movil fa fa-headset"></i>
+                            Soporte</a></li>
+                         {% if user.is_authenticated %}
+                        <li><a href=""><span
+                                class="text-muted">Salir</span></a></li>
+                        </li>
+                        {%endif%}
+                    </ul>
+                </nav>
+            </div>
+
+        </div>
+        <div class="navbar">
+
+            <!-- Main Navigation-->
+            <nav class="site-menu">
+                <ul>
+                    <li class="{%block home_active %}{%endblock%}"><a href="{% url 'index'%}">Inicio</a>
+                    </li>
+                    <li class="{%block upload_design %}{%endblock%}"><a
+                            href="">Crear lentes</a></li>
+                    <li class="{%block support_active %}{%endblock%}"><a href="{% url 'support'%}">
+                        Soporte</a></li>
+                </ul>
+            </nav>
+    </div>
+</header>
+{%endblock%}
+
+{# Bar navigation #}
+{% block bar_navigation %}
+<!-- Page Title-->
+<div class="pt-2 bar-navigation">
+    <div class="container">
+        <div class="column">
+            <span class="mb-1 text-lg">{% block bar_navigation_title %}{%endblock%}</span>
+        </div>
+        {% block bar_navigation_list_complete%}
+        <div class="column">
+            <ul class="breadcrumbs">
+                <li><a href="{% url 'index' %}">Inicio</a>
+                </li>
+                <li class="separator">&nbsp;</li>
+                {% block bar_navigation_list%}
+                <li></li>
+                {%endblock%}
+            </ul>
+        </div>
+        {%endblock%}
+    </div>
+</div>
+<hr class="{% block bar_navigation_margin %}mb-3{%endblock%}">
+{%endblock%}
+
+{# Main content of page - other layout templates may override this block #}
+{% block content_wrapper %}
+
+{% endblock %}
+
+{% block footer %}
+    <footer class="site-footer py-2 d-none d-lg-block" style="background-image: url({% static 'img/footer-bg.png' %});">
+        <!-- Site Footer-->
+      <div class="container">
+        <div class="row">
+          <div class="col-md-6 col-12">
+            <span class="btn  opacity-50 pr-2 text-white my-0">Encontranos en</span>
+            <a class="social-button sb-facebook sb-light-skin btn btn-link-secondary m-0 px-2"
+               href="https://www.instagram.com/tiendacudi" target="_blank">
+                <i class=" my-0 socicon-facebook"></i></a>
+            <a class="social-button sb-instagram sb-light-skin btn btn-link-secondary m-0 px-2"
+               href="https://www.facebook.com/tiendacudi" target="_blank">
+                <i class=" my-0 socicon-instagram"></i></a>
+          </div>
+          <div class="col-md-6 col-12 text-right">
+              <a href="{% url 'support' %}" class="form-text btn btn-link-secondary text-sm text-white my-0 opacity-50"><i class="fa fa-headset pr-2"></i>Soporte</a>
+          </div>
+        </div>
+        <!-- Copyright-->
+      </div>
+    </footer>
+    <!-- Back To Top Button--><a class="scroll-to-top-btn" href="#"><i class="icon-chevron-up"></i></a>
+    <!-- Backdrop-->
+    <div class="site-backdrop"></div>
+{% endblock %}
+
+{% endblock %}
+
+{# Local scripts #}
+{% block extrascripts %}
+<script src="{% static 'js/scripts.min.js'%}"></script>
+{% endblock %}

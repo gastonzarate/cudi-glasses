@@ -1,0 +1,10 @@
+{% extends "customer/emails/base.txt" %}
+{% load i18n %}
+
+{% block title %}{% trans "Problema de: " %} {{name}}{% endblock %}
+{% block tbody %}
+
+   {% trans "Email:" %}{{email}}
+   {% trans "Problema:" %}{{description}}
+{% endblock %}
+

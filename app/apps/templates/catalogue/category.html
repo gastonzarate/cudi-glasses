@@ -1,0 +1,90 @@
+{% extends "layout.html" %}
+{% load i18n %}
+{% load staticfiles %}
+{% load product %}
+
+{% block title %}
+    {{ category.get_name }} | {% trans Categoria %}
+{% endblock %}
+
+{% block store_active %}
+active
+{% endblock %}
+
+{% block store_active_mobile %}
+active
+{% endblock %}
+
+{% block bar_navigation_title %}
+   <a href="{% url 'catalogue:index' %}" class="btn btn-link-secondary pl-0 my-0 text-xs ">
+    <i class="fa fa-arrow-left"></i> </a>
+
+    {{ category.get_name}}
+    {% if not category.get_descendants %}
+        <div class="loader loader-primary loader-sm mb-1" id="loader-{{category.id}}"></div>
+    {% endif %}
+    {% if user.is_staff %}
+        <a class="pull-right hidden-xs"
+           href="{% url 'dashboard:catalogue-category-update' pk=category.id %}"><small>
+            <i class="fa fa-edit"></i></small>
+        </a>
+    {% endif %}
+{%endblock%}
+{% block bar_navigation_list_complete%} {%endblock%}
+{% block bar_navigation_margin %}{%endblock%}
+
+
+{% block content_wrapper %}
+
+<!-- Page Content-->
+    <div class="container-fluid px-0">
+      <div class="row mx-0">
+          <div class="col-10 offset-1 px-0 text-xs pt-4 pb-3 text-muted">
+            {{ category.description|safe }}
+          </div>
+      </div>
+
+      <div class="row mx-0">
+        <!-- Categories-->
+        <div class="col-12 px-0">
+        {% if category.get_descendants %}
+        <!-- Categories -->
+        <section id="categories-section">
+            {% for category in category.get_descendants.all %}
+                {% include 'catalogue/partials/category_list.html' %}
+            {%endfor%}
+            </section>
+            <!-- END Categories-->
+            {% include 'partials/product_card.html' with margin_bottom=True %}
+
+        {%else%}
+            <div class="row mx-0" id="category-{{category.id}}">
+            </div>
+            {% include 'partials/product_card.html' with margin_bottom=True without_carrousel=True %}
+        {%endif%}
+        </div>
+      </div>
+    </div>
+{% endblock %}
+
+{%block extrascripts %}
+<script src="{% static 'js/catalogue/categories.js' %}" id="categories-script"
+        data-url-form='{% url "catalogue:get_products_of_categories" %}'
+        data-csrf-token='{{csrf_token}}'
+        data-show-categories-product="false"
+        data-url-login = "{% url 'customer:login' %}?next={% url 'index' %}"
+        data-error-delete-line="{% trans 'Ocurrió un error, intentelo nuevamente.' %}"
+        data-id-category="{{category.id}}"
+        data-id-categories="[
+            {% for category in category.get_descendants.all %}
+            {% if not forloop.first %},{%endif%}
+                {{category.id}}
+        {%endfor%}]"></script>
+<script src="{% static 'js/wishlists/wishlist_add.js'%}" id="wishlist-script"
+        data-csrf-token='{{csrf_token}}'
+        data-error-delete-line="{% trans 'Ocurrió un error, intentelo nuevamente.' %}"
+        data-url-favorite="{% url 'customer:wishlists-add-product' %}"></script>
+
+{%endblock%}
+
+

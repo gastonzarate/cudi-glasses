@@ -1,0 +1,15 @@
+{% extends "customer/emails/base.html" %}
+{% load i18n %}
+
+{% block title %}{{creator.get_name}} {% trans "gracias por registrarte."%}{% endblock %}
+{% block preview_text %}{{creator.get_name}} {% trans "gracias por registrarte."%}{% endblock %}
+{% block subtitle %}{% trans "Pronto nos comunicaremos"%}{% endblock %}
+{% block tbody %}
+    <p style="text-align:center !important;">{%blocktrans %}Hola  {{creator.get_name}}, recibimos tu información, vamos a verificar que cumples los requisitos,<br> y que exista demanda en tu zona nos contactaremos contigo a través del correo que nos dejaste<br> para formar parte del equipo de asociados de Cudi.{%endblocktrans%}&nbsp;
+    &nbsp;<br>
+    <br>
+    <p  style="text-align:center !important;">{% trans "Si no entiendes las tareas que realiza un creador, puedes revisar las "%}<a href="{{url}}">{% trans "FAQs"%}</a>{% trans " o contactarnos a" %}</p><br>
+        {% trans "soporte@tiendacudi.com" %}
+    &nbsp;</p>
+{% endblock %}
+

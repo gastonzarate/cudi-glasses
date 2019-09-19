@@ -1,0 +1,32 @@
+version: '2'
+
+services:
+    # Django web server
+    app:
+        build:
+            context: ./app
+            dockerfile: Dockerfile
+            args:
+                - DJANGO_ENV=dev    
+        hostname: app
+        env_file: 
+            - .env
+        command: ./run_web.sh
+        volumes: 
+            - ./app:/app
+        depends_on: 
+            - "db"     
+        ports:
+            - "8000:8000"
+        links:
+          - db
+    # PostgreSQL database
+    db:
+        image: postgres:9.6 
+        env_file: 
+            - .env
+        volumes:
+            - ./db/pgdata:/var/lib/postgresql/data/pgdata
+        ports:
+            - "5432:5432" 
+   

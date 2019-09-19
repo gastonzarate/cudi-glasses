@@ -1,0 +1,17 @@
+{% load category_tags %}
+{% load staticfiles %}
+
+<div class="dropdown-menu mega-dropdown">
+    {% category_tree depth=1 as tree_categories %}
+    {% if tree_categories %}
+        <div class="row">
+        {% for tree_category, info in tree_categories %}
+
+                <div class="col-sm-3"><a class="d-block navi-link text-center mb-30" href="{{ tree_category.get_absolute_url }}">
+                    <img class="d-block" src="{{tree_category.path_image}}">
+                    <span class="text-gray-dark">{{ tree_category.name }}</span></a>
+                </div>
+        {% endfor %}
+        </div>
+    {% endif %}
+</div>

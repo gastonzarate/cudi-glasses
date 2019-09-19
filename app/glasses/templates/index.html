@@ -1,0 +1,148 @@
+{% extends "layout.html" %}
+{% load staticfiles %}
+
+
+{% block bar_navigation %}
+{% endblock %}
+
+{% block home_active %}
+active
+{% endblock %}
+
+{% block home_active_mobile %}
+active
+{% endblock %}
+
+{% block content_wrapper %}
+<!-- Page Content-->
+    <!-- Home Intro Mobile-->
+    <section class="hero-slider d-md-none position-relative pt-4" style="background-image: url({% static 'img/promotions/fondo.webp' %});">
+      <div class="row justify-content-center align-items-center mt-5 pt-5 text-white ">
+        <div class="col-12  text-center">
+          <div class="h4 text-body mb-2 pt-1 text-white"><strong>Creá tu producto 3D</strong></div>
+          <div class="text-lg text-body mb-2 pt-1 text-white">El <b>producto</b> que querés en el lugar<br> que <b>necesitás</b></div>
+        </div>
+      </div>
+      <div class="row px-2 text-white">
+        <div class="col-10 offset-1 text-center pr-1 mt-5">
+          <a class="btn btn-pill btn-success btn-md btn-block" href="{% url 'create_glasses' %}"><b>Subí tú diseño</b></a>
+        </div>
+      </div>
+      <div class="col-12 down-more-animation text-center position-absolute fixed-bottom pb-3">
+            <a href="#customize-section" class="link-unstyled"><span></span>&nbsp;</a>
+      </div>
+    </section>
+    <!-- END Home Intro Mobile-->
+
+    <!-- Home Intro Desktop-->
+    <section class="hero-slider d-none d-md-block position-relative pt-4" style="background-image: url({% static 'img/promotions/fondo.webp' %});">
+      <div class="row justify-content-center align-items-center mt-5 pt-5 text-white ">
+        <div class="col-12  text-center">
+          <div class="display-2 text-body mb-2 pt-1 text-white"><strong>Creá tu producto 3D</strong></div>
+          <div class="h4 mb-2 pt-1 text-white">El <b>producto</b> que querés en el lugar<br> que <b>necesitás</b></div>
+        </div>
+      </div>
+      <div class="row px-2 text-white">
+        <div class="col-4 offset-4 col-lg-2 offset-lg-5 text-center pr-1 mt-5">
+          <a class="btn btn-pill btn-success btn-block" href="{% url 'create_glasses' %}"><b>CREA TUS LENTES</b></a>
+        </div>
+      </div>
+      <div class="col-12 down-more-animation text-center position-absolute fixed-bottom pb-3">
+            <a href="#customize-section" class="link-unstyled"><span></span>&nbsp;</a>
+      </div>
+    </section>
+    <!-- END Home Intro Desktop-->
+
+    <!-- Home Features -->
+    <section class="hero-slider" id="customize-section">
+      <div class="row justify-content-center align-items-center mt-5 ">
+         <div class="col-12  text-center">
+              <div class="d-md-none h4 text-body mb-2 pt-1 "><strong>Personalizá el diseño</strong></div>
+              <div class="d-md-none text-lg text-body mb-2 pt-1">Elegí entre distintos <b>materiales,</b> colores y tamaños.</div>
+
+              <div class="d-none d-md-block display-3 text-body mb-2 pt-1 "><strong>Personalizá el diseño</strong></div>
+              <div class="d-none d-md-block h5 text-body mb-2 pt-1">Elegí entre distintos <b>materiales,</b> colores y tamaños.</div>
+         </div>
+         <div class="col-12  text-center">
+             <img src="{% static 'img/promotions/customizing.gif' %}" width="280" alt="Cambiar color y tamaño">
+         </div>
+         <div class="col-10 offset-0 col-lg-3 col-sm-5 text-center ">
+            <a class="d-md-none btn btn-pill btn-sm btn-success btn-sm mb-3" href="{% url 'create_glasses' %}"><b>CREA TUS LENTES</b></a>
+
+            <a class="d-none d-md-block btn btn-pill  btn-success mb-3" href="{% url 'create_glasses' %}"><b>CREA TUS LENTES</b></a>
+         </div>
+      </div>
+    </section>
+    <!-- END Home Features-->
+
+    <!-- Home Maker Mobile-->
+    <section class="hero-slider d-md-none" style="background-image:url('{%static 'img/promotions/map1.webp' %}')">
+      <div class="row justify-content-center align-items-center mt-5 ">
+        <div class="col-12  text-center ">
+            <div class="h4 text-body pt-1 mb-0 text-white">
+                <strong>Pedilo al instante</strong>
+            </div>
+            <div class="text-lg text-body mb-2 pt-1 text-white">
+                Obtené el precio automáticamente y
+                <br>crea tu producto con un asociado verificado.
+            </div>
+        </div>
+      </div>
+      <div class="row justify-content-center align-items-center mt-5 px-1">
+        <div class="col-12 text-center text-white ">
+            <i class="fa fa-upload fa-2x"></i>
+            <div class="text-lg mb-2 pt-1 text-white"><b>Subí y ajusta tu diseño.</b></div>
+        </div>
+        <div class="col-10 text-center pt-5">
+            <i class="fa fa-dog fa-2x text-white"></i>
+            <i class="fa fa-map-marker-alt fa-2x text-white"></i>
+            <div class="text-lg mb-2 pt-1 text-white"><b>Elegí la ubicación donde lo imprimirá un asociado.</b></div>
+        </div>
+        <div class="col-10 text-center pt-5">
+            <i class="fa fa-box fa-2x text-white"></i>
+            <div class="text-lg mb-2 pt-1 text-white"><b>Retíralo o recíbalo. Te avisaremos cuando este listo!</b></div>
+        </div>
+        <div class="col-10 text-center pt-5">
+            <a href="{% url 'create_glasses' %}" class="btn btn-success btn-pill mb-3"><b>Subí tu diseño</b></a>
+        </div>
+      </div>
+    </section>
+    <!-- END Home Maker Mobile-->
+
+    <!-- Home Maker Desktop-->
+    <section class="hero-slider customize-section d-none d-md-block" style="background-image:url('{%static 'img/promotions/map1.webp' %}')">
+      <div class="row justify-content-center align-items-center mt-5 ">
+        <div class="col-12  text-center ">
+            <div class="display-3 text-body pt-1 mb-0 text-white">
+                <strong>Pedilo al instante</strong>
+                </div>
+            <div class="h5 text-body mb-2 pt-1 text-white">Obtené el precio automáticamente y
+                <br> crea tu producto con un asociado verificado.
+            </div>
+        </div>
+      </div>
+      <div class="row justify-content-center align-items-center mt-5 px-1">
+        <div class="col-3 text-center text-white pt-5">
+            <i class="fa fa-upload fa-3x"></i>
+            <div class="h6 mb-2 pt-1 text-white "><b>Subí y ajusta tu diseño.</b><br><p>&nbsp;</p></div>
+        </div>
+        <div class="col-3 text-center pt-5">
+            <i class="fa fa-dog fa-2x text-white"></i>
+            <i class="fa fa-map-marker-alt fa-3x text-white"></i>
+            <div class="h6 mb-2 pt-1 text-white"><b>Elegí la ubicación donde lo<br> imprimirá un asociado.</b></div>
+        </div>
+        <div class="col-3 text-center pt-5">
+            <i class="fa fa-box fa-3x text-white"></i>
+            <div class="h6 mb-2 pt-1 text-white"><b>Retíralo o recibilo. Te avisaremos <br>cuando este listo!</b></div>
+        </div>
+        <div class="col-12 text-center pt-5">
+            <a href="{% url 'create_glasses' %}" class=" btn btn-success btn-pill mb-3"><b>SUBÍ  TU DISEÑO</b></a>
+        </div>
+      </div>
+    </section>
+    <!-- END Home Maker Desktop-->
+{% endblock %}
+
+{% block extrascripts %}
+<script src="{% static 'js/promotions/home.js' %}"></script>
+{% endblock %}

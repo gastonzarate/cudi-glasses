@@ -1,0 +1,29 @@
+{% extends "customer/login_registration.html" %}
+{%load i18n%}
+
+{% block extrahead %}
+    <meta HTTP-EQUIV="REFRESH" CONTENT="4;URL={% url 'customer:summary' %}">
+{% endblock %}
+
+{%block title %}
+    {% trans 'Se verificó su correo ' %}
+{% endblock %}
+
+
+{%block url_go_back %}{% url 'customer:register' %}{%endblock%}
+{% block title_navbar %}{% trans "Nueva cuenta" %}{%endblock%}
+
+{%block content_register %}
+    <div class="card border-0">
+        <div class="card-body">
+            <div class="text-center">
+                <h4 class="margin-bottom-1x">{% trans "Se verificó su correo"%}</h4>
+              </div>
+            <div class="text-center">
+                <p>{% trans  "Ya podes ingresar a tu cuenta. Haz click en el boton o espera y te redirigiremos automaticamente."%}</p>
+                <a href="{% url 'customer:summary' %}"><button class="btn btn-success btn-pill">{% trans  "Iniciar Sesión" %}</button></a>
+            </div>
+        </div>
+    </div>
+
+{% endblock%}

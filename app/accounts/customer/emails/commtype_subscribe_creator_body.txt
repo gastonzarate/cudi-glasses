@@ -1,0 +1,12 @@
+{% extends "customer/emails/base.txt" %}
+{% load i18n %}
+
+{% block title %}{{creator.get_name}} {% trans "gracias por registrarte."%}{% endblock %}
+{% block tbody %}
+
+    {% trans "Hola "%} {{creator.get_name}} {% trans ", recibimos tu información, vamos a verificar que cumples los requisitos, y que exista demanda en tu zona nos contactaremos contigo a través del correo que nos dejaste para formar parte del equipo de asociados de Cudi."%}&nbsp;
+    {% trans "Si no entiendes las tareas que realiza un asociado, puedes revisarlas "%}<a href="{{url}}">{% trans "FAQs"%}</a>{% trans " o contactarnos a" %}
+        {% trans "soporte@tiendacudi.com" %}
+    &nbsp;
+{% endblock %}
+

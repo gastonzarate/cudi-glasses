@@ -1,0 +1,370 @@
+[
+  {
+    "model":"catalogue.printingtechnology",
+    "fields":{
+      "name": "FDM",
+      "description":"Este tipo de impresión es la mas económica y comunmente usada. Posee una buena calidad y es ideal para imprimir piezas desde 30mm con buenos detalles. Dispone de muchos materiales con diferentes propiedades.",
+      "consumption_of_bed_A":10,
+      "voltaje_of_bed_V": 12,
+      "consumption_of_electronics_A": 5,
+      "voltaje_of_electronics_V": 12,
+      "printer_profit_per_month": 9000,
+      "hours_per_month": 528,
+      "min_size": 3,
+      "max_size_x": 203,
+      "max_size_y": 170,
+      "max_size_z": 180
+    },
+    "pk":1
+  },
+  {
+    "model":"catalogue.printingtechnology",
+    "fields":{
+      "name": "DLP",
+      "description":"Este tipo de impresión posee calidad superior, además de un acabado liso, permitiendo imprimir gran cantidad de detalles en piezas mucho mas pequeñas. Comúnmente utilizada para imprimir piezas de menos de 100mm. Este tipo de impresión es mas costosa.",
+      "consumption_of_bed_A":10,
+      "voltaje_of_bed_V": 12,
+      "consumption_of_electronics_A": 5,
+      "voltaje_of_electronics_V": 12,
+      "printer_profit_per_month": 9000,
+      "hours_per_month": 528,
+      "min_size": 1.5,
+      "max_size_x": 100,
+      "max_size_y": 100,
+      "max_size_z": 100
+    },
+    "pk":2
+  },
+  {
+    "model":"catalogue.material",
+    "fields":{
+      "name": "PLA",
+      "description":"El PLA es un plastico de origen vegetal, biodegradable, no toxico y con destacada rigidez. Es modelable y alisable en cloroformo. No exponer a más de 40°.",
+      "density_gcm3":1.14,
+      "filament_diameter_mm": 1.75,
+      "filament_price_KG": 751,
+      "printing_technology": 1,
+      "printing_speed_mms": 60,
+      "printing_speed_wall_mms": 30
+    },
+    "pk":1
+  },
+  {
+    "model":"catalogue.material",
+    "fields":{
+      "name": "PLA+",
+      "description":"El PLA+ es un plástico de origen vegetal, biodegradable, no toxico y con mas rigidez que el PLA. Posibilita modear y alisar la pieza en cloroformo. No exponer a más de 50°. Permite postprocesado por templado sometiéndolo a 100° por 15 minutos en el horno, aumentando la resistencia un 20% y la temperatura de exposición a 80°.",
+      "density_gcm3":1.24,
+      "filament_diameter_mm": 1.75,
+      "filament_price_KG": 842,
+      "printing_technology": 1,
+      "printing_speed_mms": 60,
+      "printing_speed_wall_mms": 30
+    },
+    "pk":2
+  },
+  {
+    "model":"catalogue.material",
+    "fields":{
+      "name": "FLEX",
+      "description":"Es un caucho sintetico que permite piezas flexibles, permitiendo doblarse o estirarse sin romperse. Tiene alta elasticidad y puede ser utilizado para cualquier tipo de superficie que requiera de la aplicación de fricción. No exponer a más de 70°.",
+      "density_gcm3":1.25,
+      "filament_diameter_mm": 1.75,
+      "filament_price_KG": 1092,
+      "printing_technology": 1,
+      "printing_speed_mms": 60,
+      "printing_speed_wall_mms": 30
+    },
+    "pk":3
+  },
+  {
+    "model":"catalogue.material",
+    "fields":{
+      "name": "PETG",
+      "description":"Es un plástico hidrófobo, muy resistente a los esfuerzos mecánicos, químicamente estable ante ácidos y bases. Sus colores son mas traslucidos. Deriva del plástico más usado en el mundo (PET) para envases y cosméticos. No exponer a más de 64°.",
+      "density_gcm3":1.27,
+      "filament_diameter_mm": 1.75,
+      "filament_price_KG": 842,
+      "printing_technology": 1,
+      "printing_speed_mms": 40,
+      "printing_speed_wall_mms": 20
+    },
+    "pk":4
+  },
+  {
+    "model":"catalogue.material",
+    "fields":{
+      "name": "HIPS",
+      "description":"Es un plástico que tiene una excelente estabilidad dimensional (mantiene su forma al ser sometidos a cambio de temperatura y humedad), acabado mate, es fácil de lijar, pintar y pegar. Tiene características superiores en cuanto a higiene por lo que se usa como embalaje de alimentos. No exponer a más de 85°.",
+      "density_gcm3":1.04,
+      "filament_diameter_mm": 1.75,
+      "filament_price_KG": 660,
+      "printing_technology": 1,
+      "printing_speed_mms": 60,
+      "printing_speed_wall_mms": 30
+    },
+    "pk":5
+  },
+  {
+    "model":"catalogue.material",
+    "fields":{
+      "name": "Nylon 6",
+      "description":"Es un plástico apto para usos generales de impresión, pero se recomienda para piezas funcionales en donde se someterán a ciertos grados de tensión y stress mecánico, ya que sus especificaciones lo convierten en un material capaz de resistir considerables cargas, estáticas y dinámicas. Reduce la absorción de agua permitiendo mayor resistencia al desgarro, refracta los rayos UV haciéndolo apto para exposición prolongada a la luz solar. Es la mejor alternativa en impresión 3d a las piezas moldeadas por inyección y suma sus propiedades variadas de post procesamientos como el hecho de ser mecanizable y lijable . No exponer a más de 90°.",
+      "density_gcm3":1.14,
+      "filament_diameter_mm": 1.75,
+      "filament_price_KG": 956,
+      "printing_technology": 1,
+      "printing_speed_mms": 40,
+      "printing_speed_wall_mms": 20
+    },
+    "pk":6
+  },
+  {
+    "model":"catalogue.material",
+    "fields":{
+      "name": "Nylon 12",
+      "description":"Es el plástico con mejores prestaciones mecánicas y químicas, incluso tolerando perfectamente todo contacto con combustibles, hidrocarburos y aceites. Mas rígido que el Nylon 6. Tolerancias de hasta 110º ambiente (Picos de 140º) y permite postprocesado por templado sometiéndolo a 100° por 15 minutos en el horno, llegando a tolerar constantes 180º. Empleada en Aeronáutica, Automotriz, Espacial.",
+      "density_gcm3":1.01,
+      "filament_diameter_mm": 1.75,
+      "filament_price_KG": 2366,
+      "printing_technology": 1,
+      "printing_speed_mms": 40,
+      "printing_speed_wall_mms": 20
+    },
+    "pk":7
+  },
+  {
+    "model":"catalogue.material",
+    "fields":{
+      "name": "Resina UV",
+      "description":"Ideales para imprimir objetos que necesiten ser muy duros y que puedan ser apenas compresibles bajo mucho esfuerzo. Las piezas apenas pueden ser dobladas y estiradas cuando se someten a esfuerzo. Tienen buena resistencia al corte y una elongación limitada. Solo podrán ser dobladas y comprimidas bajo un esfuerzo considerable. No exponer a más de 104°.",
+      "density_gcm3":1.18,
+      "filament_diameter_mm": 0,
+      "filament_price_KG": 6076,
+      "printing_technology": 2,
+      "printing_speed_mms": 0,
+      "printing_speed_wall_mms": 0
+    },
+    "pk":8
+  },
+
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Rojo",
+      "hexadecimal":"EA0009",
+      "material":1
+    },
+    "pk":1
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Azul",
+      "hexadecimal":"0024A0",
+      "material":1
+    },
+    "pk":2
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Blanco",
+      "hexadecimal":"ffffff",
+      "material":1
+    },
+    "pk":3
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Amarillo",
+      "hexadecimal":"fff811",
+      "material":1
+    },
+    "pk":4
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Rosa",
+      "hexadecimal":"ff7fc7",
+      "material":1
+    },
+    "pk":5
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Negro",
+      "hexadecimal":"161616",
+      "material":1
+    },
+    "pk":6
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Cobre",
+      "hexadecimal":"DE5328",
+      "material":1
+    },
+    "pk":7
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Chocolate",
+      "hexadecimal":"5C2E20",
+      "material":1
+    },
+    "pk":8
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Bronce",
+      "hexadecimal":"aa9368",
+      "material":1
+    },
+    "pk":9
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Negro",
+      "hexadecimal":"161616",
+      "material":2
+    },
+    "pk":10
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Blanco",
+      "hexadecimal":"ffffff",
+      "material":2
+    },
+    "pk":11
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Amarillo",
+      "hexadecimal":"fff811",
+      "material":2
+    },
+    "pk":12
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Azul",
+      "hexadecimal":"0024A0",
+      "material":2
+    },
+    "pk":13
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Rojo",
+      "hexadecimal":"EA0009",
+      "material":2
+    },
+    "pk":14
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Negro",
+      "hexadecimal":"161616",
+      "material":3
+    },
+    "pk":15
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Blanco",
+      "hexadecimal":"ffffff",
+      "material":3
+    },
+    "pk":16
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Blanco",
+      "hexadecimal":"ffffff",
+      "material":4,
+      "opacity": 0.95
+    },
+    "pk":17
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Negro",
+      "hexadecimal":"050404",
+      "material":4,
+      "opacity": 0.95
+    },
+    "pk":18
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Blanco",
+      "hexadecimal":"ffffff",
+      "material":5
+    },
+    "pk":19
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Negro",
+      "hexadecimal":"161616",
+      "material":5
+    },
+    "pk":20
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Blanco",
+      "hexadecimal":"ffffff",
+      "material":6
+    },
+    "pk":21
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Negro",
+      "hexadecimal":"161616",
+      "material":6
+    },
+    "pk":22
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Negro",
+      "hexadecimal":"161616",
+      "material":7
+    },
+    "pk":23
+  },
+  {
+    "model":"catalogue.color",
+    "fields":{
+      "name": "Natural",
+      "hexadecimal":"ffe5ad",
+      "material":8,
+      "opacity": 0.94
+    },
+    "pk":24
+  }
+]

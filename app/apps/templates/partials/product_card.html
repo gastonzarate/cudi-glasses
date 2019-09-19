@@ -1,0 +1,43 @@
+{% load product %}
+{% load currency_filters %}
+{% load i18n %}
+{% load thumbnail %}
+
+<template id="product-card-template">
+    {%if without_carrousel%}
+    <div class="col-6 px-0">
+    {%endif%}
+    <div class="product-card d-inline-block shadow {%if margin_bottom %} mb-3 {%else%} mb-4 {%endif%}
+                {%if without_carrousel%}col-10 offset-1 px-0{%else%} m-0 {%endif%}">
+        <!--Header-->
+        <!--Product's discount-->
+        <div class="product-badge product-left bg-success px-1 product-discount"></div>
+        <!--Whislist-->
+        <div class="product-badge product-right bg-white heart-whislist pt-2 text-center px-0 float-rigth">
+            <a class="text-body product-button btn-wishlist" >
+                <i class="far text-lg fa-heart"></i>
+            </a>
+        </div>
+        <!--Image-->
+        <a class="product-thumb pt-0" href="">
+            <img src="" alt="">
+        </a>
+        <!--Body-->
+        <div class="product-card-body p-0">
+            <!--Categories-->
+            <div class="product-category mb-0">
+            </div>
+            <!--Product's name-->
+            <p class="text-lg mb-0">
+                <a class="link-unstyled product-name" href=""></a>
+            </p>
+            <!--Product's price-->
+            <h6 class="mb-0 pt-0 product-price-with-discount ">
+            </h6>
+        </div>
+    </div>
+    {%if without_carrousel%}
+    </div>
+    {%endif%}
+
+</template>

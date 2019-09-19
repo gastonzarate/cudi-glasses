@@ -1,0 +1,18 @@
+<!--Modal Voucher-->
+<div class="modal fade" id="newsletterModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-sm" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">{% trans "¿Queres ofertas únicas?" %}</h4>
+        <button class="close" type="button" data-dismiss="modal" aria-label="{% trans 'Cerrar' %}">
+            <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+          <input type="email" class="form-control bg-white" placeholder="{% trans 'Ingresa tú email' %}">
+          <button class="btn btn-outline-primary btn-block btn-md">{% trans "Si, quiero" %}</button>
+          <button class="btn btn-outline-secondary btn-block btn-md">{% trans "No me gustan las ofertas" %}</button>
+      </div>
+    </div>
+  </div>
+</div>

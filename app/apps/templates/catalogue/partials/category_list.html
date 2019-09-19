@@ -1,0 +1,11 @@
+<div class="row mx-0 mt-3" >
+    <a href="{{ category.get_absolute_url }}" class="link-no-decoration">
+        <div class="mb-2 text-black ml-2 text-center" style="font-size:20px;">
+            {{category.get_name}}
+            <i class="fa fa-arrow-right text-sm ml-2 text-muted"></i>
+            <div class="loader loader-primary loader-sm mb-1" id="loader-{{category.id}}"></div>
+        </div>
+    </a>
+    <div class="owl-carousel" id="category-{{category.id}}">
+    </div>
+</div>

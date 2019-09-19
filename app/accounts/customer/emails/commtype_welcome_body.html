@@ -1,0 +1,22 @@
+{% extends "customer/emails/base.html" %}
+{% load i18n %}
+
+{% block title %}{% trans "Bienvenido" %} {{user.get_first_name}}{% endblock %}
+{% block preview_text %}{% trans "Te damos la bienvenida en nombre de todo el equipo de Cudi"%}{% endblock %}*[
+{% block subtitle %}{% trans "¡Bienvenido "%}{{user.get_first_name}}{%trans "!."%}{% endblock %}
+{% block tbody %}
+    <p style="text-align:center !important;">{% trans "Te damos la bienvenida en nombre de todo el equipo de Cudi,"%}&nbsp;<br>
+    <br>
+    {% trans "Cudi es la mejor manera de comprar productos impresos en 3D adaptados a vos."%}<br>
+    <br>
+    {% trans "Diariamente estamos trabajando en brindarte mas productos en nuestra tienda, podes verlos haciendo click"%} <a href="{{url}}" target="_blank">{% trans "aqui"%}</a>{% trans ", o en el siguiente link:"%}<br>
+    <br>
+        <a href="{{url}}"></a>{% trans "Ver productos"%}<br>
+    <br>
+    {% trans "¡Nos emociona saber que la impresion 3D forma parte de tu vida!"%}<br>
+    <br>
+    {% trans "Si necesitas ayuda, contactanos a "%}<br>
+        {% trans "soporte@tiendacudi.com" %}
+    &nbsp;</p>
+{% endblock %}
+

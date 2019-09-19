@@ -1,0 +1,14 @@
+{% extends "error.html" %}
+{% load i18n %}
+
+{% block title %}
+{% trans 'Página no encontrada' %} | {{ block.super }}
+{% endblock %}
+
+{% block error_heading %}
+{% trans "Página no encontrada" %}
+{% endblock %}
+
+{% block error_message %}
+<p>{% trans "Lo sentimos, no encontramos la página que buscas." %}</p>
+{% endblock %}

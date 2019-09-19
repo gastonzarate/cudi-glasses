@@ -1,0 +1,12 @@
+{% extends "customer/emails/base.txt" %}
+{% load i18n %}
+
+{% block title %}{{name}}{% trans " recibimos tu problema" %}{% endblock %}
+{% block tbody %}
+
+    {% trans "En un máximo de 24hs te responderemos, no te preocupes que vamos a ayudarte en lo que sea necesario."%}
+    {% trans "Esta es la información que nos mandaste:"%}
+    {% trans "Email:" %}{{email}}
+    {% trans "Problema:" %}{{description}}
+{% endblock %}
+

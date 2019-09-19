@@ -1,0 +1,219 @@
+from decimal import Decimal as D
+
+from django.conf import settings
+from django.contrib.sites.models import Site
+from django.db import transaction
+from django.utils.translation import gettext_lazy as _
+
+from apps.order.signals import order_placed
+
+
+from apps.order.models import Order, Line, OrderDiscount
+
+
+class OrderNumberGenerator(object):
+    """
+    Simple object for generating order numbers.
+
+    We need this as the order number is often required for payment
+    which takes place before the order model has been created.
+    """
+
+    def order_number(self, basket):
+        """
+        Return an order number for a given basket
+        """
+        return 100000 + basket.id
+
+
+class OrderCreator(object):
+    """
+    Places the order by writing out the various models
+    """
+
+    def place_order(self, basket, total,  # noqa (too complex (12))
+                    request=None, **kwargs):
+        """
+        Placing an order involves creating all the relevant models based on the
+        basket and session data.
+        """
+        if basket.is_empty:
+            raise ValueError(_("El carrito esta vació no puede pagarse"))
+
+        generator = OrderNumberGenerator()
+        order_number = generator.order_number(basket)
+
+        status = getattr(settings, 'OSCAR_INITIAL_ORDER_STATUS')
+
+        if Order._default_manager.filter(number=order_number).exists():
+            raise ValueError(_("Ya hay una orden con el numero %s")
+                             % order_number)
+
+        with transaction.atomic():
+
+            user=basket.get_owner()
+            # Ok - everything seems to be in order, let's place the order
+            order = self.create_order_model(basket,total, order_number, status, request, **kwargs)
+            for line in basket.all_lines():
+                self.create_line_models(order, line)
+
+            for voucher in basket.vouchers.select_for_update():
+                available_to_user, msg = voucher.is_available_to_user(user=user)
+                if not voucher.is_active() or not available_to_user:
+                    raise ValueError(msg)
+
+            # Record any discounts associated with this order
+            for application in basket.offer_applications:
+                # Trigger any deferred benefits from offers and capture the
+                # resulting message
+                application['message'] \
+                    = application['offer'].apply_deferred_benefit(basket, order,
+                                                                  application)
+                self.create_discount_model(order, application)
+                self.record_discount(application)
+
+            for voucher in basket.vouchers.all():
+                self.record_voucher_usage(order, voucher, user)
+
+        # Send signal for analytics to pick up
+        order_placed.send(sender=self, order=order, user=user)
+
+        return order
+
+    def create_order_model(self, basket, total, order_number, status, request=None,
+                           **extra_order_fields):
+        user=basket.get_owner()
+        """Create an order model."""
+        order_data = {'basket': basket,
+                      'number': order_number,
+                      'currency': "ARS",
+                      'total_incl_tax': total,
+                      'total_excl_tax': total,}
+        if user and user.is_authenticated:
+            order_data['user_id'] = user.id
+        if status:
+            order_data['status'] = status
+        if extra_order_fields:
+            order_data.update(extra_order_fields)
+        if 'site' not in order_data:
+            order_data['site'] = Site._default_manager.get_current(request)
+        order = Order(**order_data)
+        order.save()
+        return order
+
+    def create_line_models(self, order, basket_line, extra_line_fields=None):
+        """
+        Create the batch line model.
+
+        You can set extra fields by passing a dictionary as the
+        extra_line_fields value
+        """
+        product = basket_line.product
+        line_data = {
+            'order': order,
+            # Product details
+            'product': product,
+            'color': basket_line.get_color(),
+            'size': basket_line.get_size(),
+            'volume_wall': basket_line.get_volume_wall(),
+            'volume_infill': basket_line.get_volume_infill(),
+            'wall_thickness': basket_line.get_wall_thickness(),
+            'infill': basket_line.get_infill(),
+            'upc': product.upc,
+            'quantity': basket_line.quantity,
+            # Price details
+            'line_price_excl_tax':
+            basket_line.unit_effective_price,
+            'line_price_incl_tax':
+            basket_line.unit_effective_price,
+            'line_price_before_discounts_excl_tax':
+            basket_line.unit_effective_price,
+            'line_price_before_discounts_incl_tax':
+            basket_line.unit_effective_price,
+            # Reporting details
+            'unit_cost_price': basket_line.unit_effective_price,
+            'unit_price_incl_tax': basket_line.unit_effective_price,
+            'unit_price_excl_tax': basket_line.unit_effective_price,
+            'unit_retail_price': 0,
+            # Shipping details
+        }
+        extra_line_fields = extra_line_fields or {}
+        if hasattr(settings, 'OSCAR_INITIAL_LINE_STATUS'):
+            if not (extra_line_fields and 'status' in extra_line_fields):
+                extra_line_fields['status'] = getattr(
+                    settings, 'OSCAR_INITIAL_LINE_STATUS')
+        if extra_line_fields:
+            line_data.update(extra_line_fields)
+
+        order_line = Line._default_manager.create(**line_data)
+        self.create_line_attributes(order, order_line, basket_line)
+        self.create_additional_line_models(order, order_line, basket_line)
+
+        return order_line
+
+
+    def create_additional_line_models(self, order, order_line, basket_line):
+        """
+        Empty method designed to be overridden.
+
+        Some applications require additional information about lines, this
+        method provides a clean place to create additional models that
+        relate to a given line.
+        """
+        pass
+
+    def create_line_price_models(self, order, order_line, basket_line):
+        """
+        Creates the batch line price models
+        """
+        breakdown = basket_line.get_price_breakdown()
+        for price_incl_tax, price_excl_tax, quantity in breakdown:
+            order_line.prices.create(
+                order=order,
+                quantity=quantity,
+                price_incl_tax=price_incl_tax,
+                price_excl_tax=price_excl_tax)
+
+    def create_line_attributes(self, order, order_line, basket_line):
+        """
+        Creates the batch line attributes.
+        """
+        for attr in basket_line.attributes.all():
+            order_line.attributes.create(
+                option=attr.option,
+                type=attr.option.code,
+                value=attr.value)
+
+    def create_discount_model(self, order, discount):
+
+        """
+        Create an order discount model for each offer application attached to
+        the basket.
+        """
+        order_discount = OrderDiscount(
+            order=order,
+            message=discount['message'] or '',
+            offer_id=discount['offer'].id,
+            frequency=discount['freq'],
+            amount=discount['discount'])
+        result = discount['result']
+        if result.affects_shipping:
+            order_discount.category = OrderDiscount.SHIPPING
+        elif result.affects_post_order:
+            order_discount.category = OrderDiscount.DEFERRED
+        voucher = discount.get('voucher', None)
+        if voucher:
+            order_discount.voucher_id = voucher.id
+            order_discount.voucher_code = voucher.code
+        order_discount.save()
+
+    def record_discount(self, discount):
+        discount['offer'].record_usage(discount)
+        if 'voucher' in discount and discount['voucher']:
+            discount['voucher'].record_discount(discount)
+
+    def record_voucher_usage(self, order, voucher, user):
+        """
+        Updates the models that care about this voucher.
+        """
+        voucher.record_usage(order, user)

@@ -1,0 +1,8 @@
+{% load i18n %}
+<form class="input-group col-lg-12" method="get" action="{% url 'search:search' %}">
+    <span class="input-group-btn pr-3">
+      <button type="submit"><i class="icon-search"></i></button>
+    </span>
+    <input class="form-control" name="q" tabindex="1" type="search" value="{{query}}"
+           placeholder="{% trans '¿Que te gustaría imprimir?' %}" style="border-radius:23px;">
+</form>

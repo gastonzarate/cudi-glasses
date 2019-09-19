@@ -1,0 +1,324 @@
+{% extends 'dashboard/layout.html' %}
+{% load i18n %}
+{% load thumbnail %}
+{% load staticfiles %}
+{% load form_tags %}
+
+{% block extrastyles %}
+    {{ block.super }}
+    {{form.media}}
+{% endblock %}
+
+
+{% block body_class %}{{ block.super }} create-page catalogue{% endblock %}
+
+{% block title %}
+    {{ title }} | {% trans "Products" %} | {{ block.super }}
+{% endblock %}
+
+{% block breadcrumbs %}
+    <ul class="breadcrumb">
+        <li>
+            <a href="{% url 'dashboard:index' %}">{% trans "Dashboard" %}</a>
+        </li>
+        <li>
+            <a href="{% url 'dashboard:catalogue-product-list' %}">{% trans "Products" %}</a>
+        </li>
+        {% if parent %}
+            <li>
+                <a href="{% url 'dashboard:catalogue-product' parent.id %}">
+                    {{ parent.title }}
+                </a>
+            </li>
+        {% endif %}
+        <li class="active">{{ title }}</li>
+    </ul>
+{% endblock %}
+
+{% block headertext %}{{ title }}{% endblock %}
+
+{% block dashboard_content %}
+    <form action="{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}" method="post" class="form-stacked wysiwyg fixed-actions" enctype="multipart/form-data" data-behaviour="affix-nav-errors" autocomplete="off">
+        {% csrf_token %}
+
+        {% if parent %}
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="alert alert-info">
+                        {% url 'dashboard:catalogue-product' pk=parent.id as parent_url %}
+                        {% blocktrans with title=parent.title %}
+                            You are currently editing a product variant of
+                            <a href="{{ parent_url }}">{{ title }}</a>.
+                        {% endblocktrans %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="row">
+
+            {% block tab_nav %}
+                <div class="col-md-3">
+                    <div data-spy="affix" class="affix-top" data-offset-top="200">
+                        <div class="table-header">
+                            <h3>{% trans "Sections" %}</h3>
+                        </div>
+                        <ul class="nav nav-list bs-docs-sidenav" id="product_update_tabs">
+                            {% comment %}
+                                The navigation below is filtered heavily on the product structure.
+                                This intentionally is the only place where filtering is done, as
+                                deployments are likely to want to override certain aspects of what
+                                data is stored on products of a certain structure. This means that
+                                only one template block (instead of all affected) has to be altered.
+                            {% endcomment %}
+                            {% block tabs %}
+                                <li class="active"><a href="#product_details" data-toggle="tab">{% trans 'Product details' %}</a></li>
+                                {% if not parent %}
+                                    <li><a href="#product_category" data-toggle="tab">{% trans 'Categories' %}</a></li>
+                                {% endif %}
+                                {% if product_class.has_attributes %}
+                                    <li><a href="#product_attributes" data-toggle="tab">{% trans 'Attributes' %}</a></li>
+                                {% endif %}
+                                <li><a href="#product_images" data-toggle="tab">{% trans 'Images' %}</a></li>
+                                {% if not product.is_parent %}
+                                    <li><a href="#product_visualization" class="load_model" data-toggle="tab">{% trans 'Visualization' %}</a></li>
+                                {% endif %}
+                            {% endblock tabs %}
+                        </ul>
+                    </div>
+                </div>
+            {% endblock tab_nav %}
+
+            <div class="col-md-9">
+                <div class="tab-content">
+                    {% block tab_content %}
+                        {% block product_details %}
+                            <div class="tab-pane active" id="product_details">
+                                <div class="table-header">
+                                    <h3>{% trans "Product details" %}</h3>
+                                </div>
+                                <div class="well product-details">
+                                    {% block product_details_content %}
+                                        <span class="error-block">{{ form.non_field_errors }}</span>
+                                        {% for field in form.hidden_fields %}
+                                            {{ field }}
+                                        {% endfor %}
+                                        <label for="id_title">Title &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</label>
+                                        {{form.title}}
+                                        <label for="id_description">Description</label>
+                                        {{form.description}}
+                                        <br>
+                                        <label for="id_url_source">Url Source</label>
+                                        {{form.url_source}}
+                                        <br>
+                                        <label for="id_is_discountable">Is discountable for offer</label>
+                                        {{form.is_discountable}}
+                                        <br>
+                                        <br>
+                                        <label for="id_color_default">Color default</label>
+                                        {{form.color_default}}
+                                        <div>
+                                            <br>
+                                            <p><b>File</b></p>
+                                            {{form.file}}
+                                        </div>
+                                        <div>
+                                            <br>
+                                            <br>
+                                            <br>
+                                            <br>
+                                            <p><b>File STL</b></p>
+                                            {{form.file_stl}}
+                                        </div>
+                                    {% endblock product_details_content %}
+                                </div>
+                            </div>
+                        {% endblock product_details %}
+
+                        {% block product_categories %}
+                            <div class="tab-pane" id="product_category">
+                                {% block product_categories_content %}
+                                    <table class="table table-striped table-bordered form-inline">
+                                        <caption>{% trans "Category" %}</caption>
+                                        {{ category_formset.management_form }}
+                                        {{ category_formset.non_form_errors }}
+                                        {% for category_form in category_formset %}
+                                            <tr>
+                                                <td>
+                                                    {% include "dashboard/partials/form_fields_inline.html" with form=category_form %}
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </table>
+                                {% endblock product_categories_content %}
+                            </div>
+                        {% endblock product_categories %}
+
+                        {% block product_attributes %}
+                            <div class="tab-pane" id="product_attributes">
+                                {% block product_attributes_content %}
+                                    <table class="table table-striped table-bordered">
+                                        <caption>
+                                            {% trans "Attributes" %}
+                                            <span class="label label-success">
+                                                {% trans "Product Type:" %} {{ product_class }}
+                                            </span>
+                                        </caption>
+                                        {% for field in form %}
+                                            {% if 'attr' in field.id_for_label %}
+                                                <tr>
+                                                    <td>
+                                                        {% include "dashboard/partials/form_field.html" %}
+                                                    </td>
+                                                </tr>
+                                            {% endif %}
+                                        {% endfor %}
+                                    </table>
+                                {% endblock product_attributes_content %}
+                            </div>
+                        {% endblock product_attributes %}
+
+                        {% block product_images %}
+                            <div class="tab-pane" id="product_images">
+                                {% block product_images_content %}
+                                    <div class="table-header">
+                                        <h3>{% trans "Upload, change or remove images" %}</h3>
+                                    </div>
+                                    <div class="well">
+                                        {{ image_formset.management_form }}
+                                        {{ image_formset.non_form_errors }}
+                                        <ol class='upload-image'>
+                                            {% for image_form in image_formset %}
+                                                {% include "dashboard/partials/product_images.html" with form=image_form %}
+                                            {% endfor %}
+                                        </ol>
+                                    </div>
+                                {% endblock product_images_content %}
+                            </div>
+                        {% endblock product_images %}
+
+                        {% block visualization %}
+                            <div class="tab-pane" id="product_visualization">
+                                {% block visualization_content %}
+                                <div class="table-header">
+                                    <h3>{% trans "Visualization" %}</h3>
+                                </div>
+                                <div class="well product-details">
+                                    <div id="webgl" class="model3d position-relative" style="height:350px;">
+                                    </div>
+                                    <label for="id_rotation_x">Rotation X</label>
+                                    {{form.rotation_x}}
+                                    <label for="id_rotation_y">Rotation Y</label>
+                                    {{form.rotation_y}}
+                                    <label for="id_rotation_z">Rotation Z</label>
+                                    {{form.rotation_z}}
+
+                                    <label for="id_position_x">Position X</label>
+                                    {{form.position_x}}
+                                    <label for="id_position_y">Position Y</label>
+                                    {{form.position_y}}
+                                    <label for="id_position_z">Position Z</label>
+                                    {{form.position_z}}
+
+                                    <label for="id_infill_percentaje">Infill &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</label>
+                                    {{form.infill_percentaje}}
+                                    <label for="id_wall_volume_mm">Wall in mm &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</label>
+                                    {{form.wall_volume_mm}}
+
+                                    <label for="id_weight_default">Weight&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</label>
+                                    {{form.weight_default}}
+                                    <label for="id_wall_volume">Wall volume&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</label>
+                                    {{form.wall_volume}}
+                                    <label for="id_infill_volume">Infill volume&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</label>
+                                    {{form.infill_volume}}
+                                    <label for="id_price_default">Price&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</label>
+                                    {{form.price_default}}
+
+                                    <label for="id_is_scalable">Is it scalable?&nbsp;&nbsp;&nbsp;</label>
+                                    {{form.scalable}}
+                                    <br>
+
+                                    <label for="id_min_size_percentaje">Min size</label>
+                                    {{form.min_size_percentaje}}
+                                    <label for="id_max_size_percentaje">Max size</label>
+                                    {{form.max_size_percentaje}}
+
+                                    <label for="id_x_mm">Size X&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</label>
+                                    {{form.x_mm}}
+
+                                    <label for="id_y_mm">Size Y&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</label>
+                                    {{form.y_mm}}
+
+                                    <label for="id_z_mm">Size Z&nbsp;&nbsp;&nbsp;&nbsp;</label>
+                                    {{form.z_mm}}
+
+                                    <label for="id_end_load_model ">Loaded nodes</label>
+                                    {{form.end_load_model }}
+                                </div>
+                                {% endblock visualization_content %}
+                            </div>
+                        {% endblock visualization %}
+                    {% endblock tab_content %}
+                </div>
+            </div>
+        </div>
+
+        {% block fixed_actions_group %}
+            <div class="fixed-actions-group">
+                <div class="form-group">
+                    <div class="pull-right">
+                        <a href="{% url 'dashboard:catalogue-product-list' %}">
+                            {% trans "Cancel" %}
+                        </a>
+                        {% trans "or" %}
+                        {% if parent %}
+                            <button class="btn btn-default btn-lg" name="action" type="submit" value="create-another-child" data-loading-text="{% trans 'Saving...' %}">
+                                {% trans "Save and add another variant" %}
+                            </button>
+                        {% endif %}
+                        <button class="btn btn-default btn-lg" name="action" type="submit" value="continue" data-loading-text="{% trans 'Saving...' %}">
+                            {% trans "Save and continue editing" %}
+                        </button>
+                        <button class="btn btn-primary btn-lg" name="action" type="submit" value="save" data-loading-text="{% trans 'Saving...' %}">
+                            {% trans "Save" %}
+                        </button>
+                    </div>
+                    {% if product %}
+                        <a class="btn btn-success btn-lg" href="{{ product.get_absolute_url }}">{% trans "View on site" %}</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endblock fixed_actions_group %}
+    </form>
+{% endblock dashboard_content %}
+
+{% block extrascripts %}
+    {{ block.super }}
+    <script src="{% static 'three/three.js'%}" defer></script>
+    <script src="{% static 'three/renderers/WebGL.js'%}" defer></script>
+    <script src="{% static 'three/nexus/nexus.js'%}" defer></script>
+    <script src="{% static 'three/nexus/nexus_three.js'%}" defer></script>
+    <script src="{% static 'three/loaders/STLLoader.js'%}" defer></script>
+    <script src="{% static 'three/stats.min.js'%}" defer></script>
+    <script src="{% static 'js/catalogue/calculate_price.js'%}" id="calculate-price-script"
+            data-electicity-cost-kwh="{{price_constant.get_electicity_cost_kwh}}"
+            data-packaging-costs="{{price_constant.get_bag_cost_static}}"
+            defer></script>
+    <script src="{% static 'js/dashboard/catalogue/product_update.js'%}" id="product-update-script"
+            data-colors='{ {% for color in colors %}
+                            {% if not forloop.first %},{%endif%}
+                            "{{color.id}}":{
+                                            "density":"{{color.get_material.get_density_gcm3}}",
+                                            "diameter":"{{color.get_material.get_filament_diameter_mm}}",
+                                            "price_filament_KG":"{{color.get_material.get_price_filament_KG}}",
+                                            "power":"{{color.get_material.power}}",
+                                            "filament_diameter_mm":"{{color.get_material.get_filament_diameter_mm}}",
+                                            "printing_speed_mms":"{{color.get_material.get_printing_speed_mms}}",
+                                            "printing_speed_wall_mms":"{{color.get_material.get_printing_speed_wall_mms}}",
+                                            "profit_per_hour":"{{color.get_material.profit_per_hour}}"
+                                            }
+                            {%endfor%} }'
+            defer></script>
+    <script src="{% static 'three/TrackballControls.js'%}" defer></script>
+
+{%endblock%}

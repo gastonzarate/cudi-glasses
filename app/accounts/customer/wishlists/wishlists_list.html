@@ -1,0 +1,71 @@
+{% extends "customer/baseaccountpage.html" %}
+{% load i18n %}
+{% load staticfiles %}
+
+{% block content_account %}
+    {% if wishlist.count > 0  %}
+    <!-- Page Content-->
+    <!-- Wishlist Table-->
+    <div class="table-responsive wishlist-table mb-0">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>{% trans "Productos" %}</th>
+            <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for line in wishlist.get_lines %}
+        <tr id="line-{{line.id}}">
+          <td>
+            <div class="product-item">
+                <div class="row mx-0">
+                    <div class="col-4 px-0">
+                        <a class="" href="{{line.get_product.get_absolute_url}}">
+                            <img src="{{line.get_product.get_primary_image_url}}" class="img-fluid rounded" alt="{{line.get_title}}">
+                        </a>
+                    </div>
+                    <div class="col-8">
+                        <div class="product-info">
+                        <h6 class="product-title">
+                            <a href="{{line.get_product.get_absolute_url}}">{{line.get_title}}</a>
+                        </h6>
+                        <small>{{line.get_product.get_categories_html|safe}}</small>
+                        <div class="text-lg mb-1">${{line.get_product.get_price}}</div>
+                    </div>
+                    </div>
+                </div>
+
+            </div>
+          </td>
+          <td class="text-center">
+              <button class="remove-from-wishlist btn btn-white" href="#" data-toggle="tooltip" id="remove-{{line.id}}"
+                 title="{% trans 'Eliminar producto' %}" data-toast="" data-toast-position="topLeft" data-toast-type="danger"
+              data-toast-icon="icon-slash" data-toast-title="Eliminado" data-toast-message="se quito de su lista de deseos">
+                  <i class="fa fa-trash"></i></button>
+          </td>
+        </tr>
+        {%endfor%}
+      </tbody>
+    </table>
+    </div>
+    <hr class="mb-4">
+    {% endif %}
+
+    <div class="row without-products {% if wishlist.count  %}sr-only{%endif%}">
+        <div class="col-12 text-center">
+            <p class="text-muted">{% trans "No has agregado ningun producto." %}</p>
+            <p class="mb-1 pt-3">{% trans "Encuentra algo que te guste." %}</p>
+            <a href="{% url 'catalogue:index' %}" class="btn btn-success btn-pill">{% trans "Ir a la tienda" %}</a>
+        </div>
+    </div>
+{% endblock %}
+
+
+{% block extrascripts %}
+    <script src="{% static 'js/wishlists/wishlists_list.js' %}"
+            id="wishlists-script"
+            data-url-delete="{% url 'customer:wishlists-remove-product' %}"
+            data-csrf-token="{{csrf_token}}"
+            data-error-delete-line="{%trans 'No pudimos borrar la linea, intentelo nuevamente.' %}"></script>
+{%endblock%}

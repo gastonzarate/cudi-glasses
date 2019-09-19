@@ -1,0 +1,3 @@
+{% load i18n %}
+
+{{user.get_first_name}} {% trans "confirma tu correo para unirte a Cudi"%}

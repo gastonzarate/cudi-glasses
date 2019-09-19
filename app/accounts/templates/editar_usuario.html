@@ -1,0 +1,16 @@
+{% extends 'nuevo_usuario.html' %}
+
+{% block here %}Editar Usuario{% endblock %}
+{% block list_here %}
+    <li>Empleados</li>
+    <li><a href="{% url 'administrar_usuarios' %}">Usuarios</a></li>
+    <li class="active">
+        Editar Usuario
+    </li>
+    <li>{{user_edit}}</li>
+{% endblock %}
+
+
+{%block titulo %}Editar un usuario{%endblock%}
+
+{% block btn %}Guardar{%endblock%}
